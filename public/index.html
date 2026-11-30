@@ -2,48 +2,130 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8b91bb">
   <title>Bueno's Dias</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;600;700&family=Gelasio:wght@700&family=Mr+Dafoe&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <div class="logo">Bueno's Dias</div>
+  <!-- ====== Tela de login (rotas #/entrar, #/entrar/<id>, #/esqueci, #/redefinir) ====== -->
+  <section id="login" class="login" hidden>
+    <div class="login-head">
+      <p class="login-kicker">Você é muito especial!</p>
+      <h1 class="login-title">Faça o seu login!</h1>
+    </div>
 
-    <button type="button" id="prev" aria-label="Anterior">‹</button>
-    <button type="button" id="next" aria-label="Próximo">›</button>
-    <h1 class="date-title">Novembro 2026</h1>
-    <button type="button" id="today">Hoje</button>
-
-    <nav class="viewswitch">
-      <button type="button" data-view="month">Mês</button>
-      <button type="button" data-view="week">Semana</button>
-      <button type="button" data-view="day">Dia</button>
-      <button type="button" data-view="agenda">Agenda</button>
-    </nav>
-
-    <button type="button" id="new-event">+ Novo Evento</button>
-  </header>
-
-  <main id="calendar">
-    <section class="month-view">
-      <div class="weekdays">
-        <span>Dom</span>
-        <span>Seg</span>
-        <span>Ter</span>
-        <span>Qua</span>
-        <span>Qui</span>
-        <span>Sex</span>
-        <span>Sáb</span>
+    <div class="login-card" id="login-card">
+      <!-- 1. Quem é você? -->
+      <div class="login-step" data-step="quem" hidden>
+        <h2 class="login-step-title">Quem é você?</h2>
+        <div class="login-people" id="login-people"></div>
       </div>
 
-      <div id="month-grid">
-      </div>
-    </section>
-  </main>
+      <!-- 2. PIN da pessoa escolhida -->
+      <form class="login-step" data-step="pin" id="form-pin" novalidate hidden>
+        <a class="login-back" href="#/entrar">‹ Trocar pessoa</a>
+        <div class="login-who">
+          <span class="login-avatar" id="pin-avatar" aria-hidden="true"></span>
+          <h2 class="login-step-title" id="pin-name"></h2>
+        </div>
+        <label class="login-label" for="pin-input">Seu PIN de 4 dígitos</label>
+        <div class="pin">
+          <input class="pin-input" id="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" required>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+        </div>
+        <p class="login-msg" id="pin-msg" role="alert"></p>
+        <button class="login-btn" type="submit">Entrar</button>
+        <a class="login-link" href="#/esqueci">Esqueci meu PIN</a>
+      </form>
+
+      <!-- 3. Esqueci o PIN: pede o e-mail -->
+      <form class="login-step" data-step="esqueci" id="form-esqueci" novalidate hidden>
+        <a class="login-back" href="#/entrar">‹ Voltar para o login</a>
+        <h2 class="login-step-title">Esqueci meu PIN</h2>
+        <p class="login-help">Digite o e-mail cadastrado. Enviamos um link para você criar um PIN novo.</p>
+        <label class="login-label" for="email-input">E-mail</label>
+        <input class="login-input" id="email-input" type="email" autocomplete="email" required>
+        <p class="login-msg" id="esqueci-msg" role="alert"></p>
+        <button class="login-btn" type="submit">Enviar link</button>
+      </form>
+
+      <!-- 4. Redefinir: o link do e-mail abre esta rota -->
+      <form class="login-step" data-step="redefinir" id="form-redefinir" novalidate hidden>
+        <h2 class="login-step-title">Criar novo PIN</h2>
+        <label class="login-label" for="novo-pin">Novo PIN de 4 dígitos</label>
+        <div class="pin">
+          <input class="pin-input" id="novo-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+        </div>
+        <label class="login-label" for="conf-pin">Repita o PIN</label>
+        <div class="pin">
+          <input class="pin-input" id="conf-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+        </div>
+        <p class="login-msg" id="redefinir-msg" role="alert"></p>
+        <button class="login-btn" type="submit">Salvar PIN</button>
+      </form>
+    </div>
+
+    <div class="login-video">
+      <video id="login-video" autoplay muted loop playsinline preload="auto" poster="/media/login-poster.webp" aria-hidden="true" tabindex="-1">
+        <source src="/media/login.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
+  <!-- ====== Calendário (só aparece com sessão) ====== -->
+  <div id="app" class="app" hidden>
+    <header>
+      <div class="logo">Bueno's Dias</div>
+
+      <button type="button" id="prev" aria-label="Anterior">‹</button>
+      <button type="button" id="next" aria-label="Próximo">›</button>
+      <h1 class="date-title">Novembro 2026</h1>
+      <button type="button" id="today">Hoje</button>
+
+      <nav class="viewswitch">
+        <button type="button" data-view="month">Mês</button>
+        <button type="button" data-view="week">Semana</button>
+        <button type="button" data-view="day">Dia</button>
+        <button type="button" data-view="agenda">Agenda</button>
+      </nav>
+
+      <button type="button" id="new-event">+ Novo Evento</button>
+    </header>
+
+    <main id="calendar">
+      <section class="month-view">
+        <div class="weekdays">
+          <span>Dom</span>
+          <span>Seg</span>
+          <span>Ter</span>
+          <span>Qua</span>
+          <span>Qui</span>
+          <span>Sex</span>
+          <span>Sáb</span>
+        </div>
+
+        <div id="month-grid">
+        </div>
+      </section>
+    </main>
+  </div>
+
   <script src="/app.js" defer></script>
+  <script src="/login.js" defer></script>
 </body>
 </html>

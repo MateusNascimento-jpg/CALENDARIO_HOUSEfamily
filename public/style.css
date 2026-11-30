@@ -12,6 +12,9 @@
   --bounce: cubic-bezier(.215, .61, .355, 1);
   --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --lavender: #8b91bb;            /* fundo do vídeo do login */
+  --font-script: "Mr Dafoe", cursive;
+  --font-serif: "Gelasio", Georgia, serif;
 }
 
 /* ====== 2. Reset ====== */
@@ -19,6 +22,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* "hidden" sempre esconde, mesmo em elementos com display: grid/flex */
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -177,5 +185,324 @@ button:active {
     min-height: 118px;
     padding: 8px;
     font-size: 1.05rem;
+  }
+}
+
+/* ====== 7. Login ====== */
+.login {
+  min-height: 100vh;
+  min-height: 100dvh;                 /* altura real da tela no celular */
+  display: grid;
+  grid-template-rows: auto auto minmax(190px, 1fr);
+  justify-items: center;
+  gap: 18px;
+  padding: max(28px, env(safe-area-inset-top)) 16px 0;
+  background: var(--lavender);
+  overflow: hidden;
+}
+
+.login-head {
+  text-align: center;
+}
+
+.login-kicker {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: .85rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.login-title {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.9rem, 13vw, 4.6rem);
+  line-height: 1;
+  margin-top: 2px;                    /* "Você é muito especial!" colado no título */
+}
+
+.login-card {
+  --person: var(--yellow);            /* trocada pela cor da pessoa escolhida */
+  position: relative;
+  z-index: 1;
+  width: min(380px, 100%);
+  padding: 20px;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.login-step {
+  display: grid;
+  gap: 12px;
+  animation: stepIn .35s var(--bounce);
+}
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+}
+
+.login-step-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.login-people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.login-person {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 54px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: .72rem;
+}
+
+.login-person:hover {
+  background: none;
+}
+
+.login-person span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--person);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: #111;
+  transition: transform .2s var(--bounce), box-shadow .2s var(--bounce);
+}
+
+.login-person:hover .login-avatar,
+.login-person:focus-visible .login-avatar {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.login-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.login-who .login-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.login-label {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.login-help {
+  font-size: .9rem;
+  text-align: center;
+}
+
+.login-input {
+  font: inherit;
+  font-size: 1rem;                    /* 16px: o iPhone não dá zoom no campo */
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  transition: box-shadow .2s var(--bounce), transform .2s var(--bounce);
+}
+
+.login-input:focus {
+  outline: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--person), 4px 4px 0 1.5px var(--ink);
+}
+
+/* PIN: um campo de verdade (invisível) por cima de 4 caixinhas desenhadas */
+.pin {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  justify-content: center;
+  gap: 10px;
+}
+
+.pin-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  font-size: 16px;
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: none;
+  outline: none;
+  -webkit-text-security: disc;
+}
+
+.pin-box {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  pointer-events: none;               /* o toque passa para o campo */
+  transition: transform .2s var(--bounce), box-shadow .2s var(--bounce);
+}
+
+.pin-box.filled::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.pin:focus-within .pin-box.current {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--person), 4px 4px 0 1.5px var(--ink);
+}
+
+.pin.shake {
+  animation: shake .4s;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.login-msg {
+  min-height: 1.2em;
+  font-size: .85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.login-msg.error {
+  color: #b3261e;
+}
+
+.login-btn {
+  min-height: 48px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.login-btn:hover {
+  background: var(--green);
+  color: #fff;
+  transform: scale(1.03);
+}
+
+.login-btn:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+
+.login-link,
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  min-height: 44px;                   /* área de toque */
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.login-back {
+  justify-self: start;
+  min-height: 36px;
+  margin: -8px 0 -4px;
+  text-decoration: none;
+}
+
+.login-link:hover,
+.login-back:hover {
+  text-decoration: underline;
+}
+
+:is(.login-link, .login-back, .login-btn, .login-person):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Vídeo em loop na base: ocupa o espaço que sobra embaixo do cartão */
+.login-video {
+  position: relative;
+  width: calc(100% + 32px);           /* encosta nas bordas da tela */
+  margin: 0 -16px;
+}
+
+.login-video video {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: auto;                        /* largura acompanha o vídeo, então o esfumado cai nas bordas dele */
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  /* bordas esfumadas: some qualquer diferença de cor entre vídeo e fundo */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+                      linear-gradient(to bottom, transparent, #000 15%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+              linear-gradient(to bottom, transparent, #000 15%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 760px) {
+  .login {
+    gap: 22px;
+    padding-top: 40px;
+  }
+
+  .login-kicker {
+    font-size: 1rem;
+  }
+
+  .login-card {
+    padding: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-step,
+  .pin.shake {
+    animation: none;
   }
 }
