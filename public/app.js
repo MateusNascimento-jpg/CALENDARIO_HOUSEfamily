@@ -12,29 +12,52 @@ function iso(data) {
   return `${data.getFullYear()}-${m}-${d}`;
 }
 
-const hoje = new Date();
-const ano = hoje.getFullYear();
-const mes = hoje.getMonth();                        // 0 = janeiro ... 11 = dezembro
-const primeiroDia = new Date(ano, mes, 1).getDay(); // 0 = domingo ... 6 = sábado
+// Estado: qual mês está na tela (começa no mês de hoje)
+let ano = new Date().getFullYear();
+let mes = new Date().getMonth();                    // 0 = janeiro ... 11 = dezembro
 
-titulo.textContent = `${MESES[mes]} ${ano}`;
+function desenharMes() {
+  grid.replaceChildren();                           // apaga as células do mês anterior
+  titulo.textContent = `${MESES[mes]} ${ano}`;
 
-// 42 células: começa no domingo da semana que contém o dia 1
-for (let i = 0; i < 42; i++) {
-  const dia = new Date(ano, mes, 1 - primeiroDia + i); // o Date ajusta dias fora do mês sozinho
+  const primeiroDia = new Date(ano, mes, 1).getDay(); // 0 = domingo ... 6 = sábado
+  const hoje = iso(new Date());                       // relido a cada desenho: vale após a meia-noite
 
-  const cell = document.createElement('div');
-  cell.classList.add('day-cell');
-  cell.dataset.date = iso(dia);
+  // 42 células: começa no domingo da semana que contém o dia 1
+  for (let i = 0; i < 42; i++) {
+    const dia = new Date(ano, mes, 1 - primeiroDia + i); // o Date ajusta dias fora do mês sozinho
 
-  if (dia.getMonth() !== mes) cell.classList.add('other-month');
-  if (dia.getDay() === 0 || dia.getDay() === 6) cell.classList.add('weekend');
-  if (iso(dia) === iso(hoje)) cell.classList.add('today');
+    const cell = document.createElement('div');
+    cell.classList.add('day-cell');
+    cell.dataset.date = iso(dia);
 
-  const numero = document.createElement('span');
-  numero.classList.add('day-num');
-  numero.textContent = dia.getDate();
+    if (dia.getMonth() !== mes) cell.classList.add('other-month');
+    if (dia.getDay() === 0 || dia.getDay() === 6) cell.classList.add('weekend');
+    if (iso(dia) === hoje) cell.classList.add('today');
 
-  cell.append(numero);
-  grid.append(cell);
+    const numero = document.createElement('span');
+    numero.classList.add('day-num');
+    numero.textContent = dia.getDate();
+
+    cell.append(numero);
+    grid.append(cell);
+  }
 }
+
+// ====== Navegação ======
+function mudarMes(passo) {
+  const alvo = new Date(ano, mes + passo, 1);       // mês 12 vira janeiro do ano seguinte, -1 vira dezembro
+  ano = alvo.getFullYear();
+  mes = alvo.getMonth();
+  desenharMes();
+}
+
+document.getElementById('prev').addEventListener('click', () => mudarMes(-1));
+document.getElementById('next').addEventListener('click', () => mudarMes(1));
+document.getElementById('today').addEventListener('click', () => {
+  ano = new Date().getFullYear();
+  mes = new Date().getMonth();
+  desenharMes();
+});
+
+desenharMes();
