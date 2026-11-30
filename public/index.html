@@ -193,6 +193,17 @@
         <button type="button" class="modal-btn" id="dia-novo">+ Novo evento</button>
       </section>
 
+      <!-- Pergunta para eventos que se repetem -->
+      <section id="modal-escolha" hidden>
+        <h2 class="modal-titulo">Este evento se repete</h2>
+        <p class="modal-sub" id="escolha-texto"></p>
+        <div class="escolha-botoes">
+          <button type="button" class="modal-btn" data-escopo="este">Só este</button>
+          <button type="button" class="modal-btn-excluir" data-escopo="todos">Todos</button>
+          <button type="button" class="login-link" data-escopo="">Voltar</button>
+        </div>
+      </section>
+
       <!-- Formulário de evento -->
       <form id="form-evento" class="evento-form" novalidate hidden>
         <h2 class="modal-titulo" id="form-titulo">Novo evento</h2>
@@ -216,7 +227,7 @@
 
         <div class="campos-data">
           <label class="campo-data">
-            <span class="login-label">Data</span>
+            <span class="login-label" id="ev-data-label">Data</span>
             <input class="login-input" type="date" id="ev-data" required>
           </label>
           <label class="campo-data so-horario">
@@ -269,6 +280,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/dados.js" defer></script>
+  <script src="/recorrencia.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/eventos.js" defer></script>
   <script src="/login.js" defer></script>

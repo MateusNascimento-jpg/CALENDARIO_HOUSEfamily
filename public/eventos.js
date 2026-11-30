@@ -1,18 +1,21 @@
 // ====== Painel do dia e formulário de evento ======
-// Usa do dados.js: PESSOAS, EVENTOS. Do app.js: grid, iso(), eventosDoDia(), desenharMes(), corDe(), faixa().
-// shortcut: salva só no array EVENTOS (some ao recarregar); a lição do Supabase troca por gravação no banco.
+// Usa do dados.js: PESSOAS, EVENTOS, EXCECOES. Do recorrencia.js: iso(). Do app.js: grid, eventosDoDia(),
+// desenharMes(), corDe(), faixa().
+// shortcut: salva só nos arrays (some ao recarregar); a lição do Supabase troca por gravação no banco.
 
 const modal = document.getElementById('modal');
 const secaoDia = document.getElementById('modal-dia');
+const secaoEscolha = document.getElementById('modal-escolha');
 const form = document.getElementById('form-evento');
 const avisoEl = document.getElementById('toast');
 const campo = (id) => document.getElementById(id);
 
-let eventoEditado = null;                           // null = evento novo
+let ocorrenciaEditada = null;                       // null = evento novo; senão, a ocorrência clicada
 let dataDoPainel = null;                            // dia aberto no painel
 
 const nomeDe = (id) => PESSOAS.find((p) => p.id === id)?.nome ?? '?';
 const pessoaLogada = () => localStorage.getItem('bd-sessao');
+const REPETE = { diaria: 'Todo dia', semanal: 'Toda semana', mensal: 'Todo mês', anual: 'Todo ano' };
 
 // "2026-11-30" -> "segunda-feira, 30 de novembro"
 function dataLonga(texto) {
@@ -29,8 +32,41 @@ function aviso(texto) {
 
 function abrirModal(qual) {
   secaoDia.hidden = qual !== 'dia';
+  secaoEscolha.hidden = qual !== 'escolha';
   form.hidden = qual !== 'form';
   if (!modal.open) modal.showModal();               // <dialog> nativo: prende o foco e fecha no Esc
+}
+
+function fecharERedesenhar(texto) {
+  modal.close();
+  desenharMes();
+  aviso(texto);
+}
+
+// ====== "Só este" ou "Todos" ======
+// Devolve uma Promise: o código que pergunta espera (await) o clique e recebe 'este', 'todos' ou '' (voltar).
+let responderEscolha = null;
+
+function perguntarEscopo(texto) {
+  campo('escolha-texto').textContent = texto;
+  abrirModal('escolha');
+  secaoEscolha.querySelector('[data-escopo="este"]').focus();
+  return new Promise((resolver) => { responderEscolha = resolver; });
+}
+
+secaoEscolha.addEventListener('click', (e) => {
+  const botao = e.target.closest('[data-escopo]');
+  if (!botao) return;
+  abrirModal('form');                               // volta ao formulário; quem perguntou decide o resto
+  responderEscolha(botao.dataset.escopo);
+});
+
+// Grava ou troca a exceção de uma ocorrência (uma por evento + data)
+function salvarExcecao(eventoId, data, campos) {
+  const i = EXCECOES.findIndex((x) => x.eventoId === eventoId && x.data === data);
+  const excecao = { eventoId, data, cancelada: false, titulo: null, local: null, inicio: null, fim: null, ...campos };
+  if (i >= 0) EXCECOES[i] = excecao;
+  else EXCECOES.push(excecao);
 }
 
 // ====== Painel do dia ======
@@ -44,29 +80,30 @@ function abrirDia(data) {
   abrirModal('dia');
 }
 
-function itemDoDia(ev) {
+function itemDoDia(oc) {
   const li = document.createElement('li');
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'dia-item';
-  botao.style.setProperty('--faixa', faixa(ev.pessoas.map(corDe), '180deg')); // faixa vertical na borda esquerda
+  botao.style.setProperty('--faixa', faixa(oc.pessoas.map(corDe), '180deg')); // faixa vertical na borda esquerda
 
   const hora = document.createElement('span');
   hora.className = 'dia-hora';
-  hora.textContent = ev.diaInteiro ? 'Dia inteiro' : `${ev.inicio} - ${ev.fim}`;
+  const quando = oc.diaInteiro ? 'Dia inteiro' : `${oc.inicio} - ${oc.fim}`;
+  hora.textContent = oc.recorrencia ? `${quando} · ${REPETE[oc.recorrencia]}` : quando;
 
   const nome = document.createElement('strong');
   nome.className = 'dia-nome';
-  nome.textContent = ev.titulo;
+  nome.textContent = oc.titulo;
 
-  const detalhes = [ev.local, ev.pessoas.map(nomeDe).join(', ')];
-  if (ev.criadoPor) detalhes.push(`criado por ${nomeDe(ev.criadoPor)}`);
+  const detalhes = [oc.local, oc.pessoas.map(nomeDe).join(', ')];
+  if (oc.criadoPor) detalhes.push(`criado por ${nomeDe(oc.criadoPor)}`);
   const meta = document.createElement('span');
   meta.className = 'dia-meta';
   meta.textContent = detalhes.filter(Boolean).join(' · ');
 
   botao.append(hora, nome, meta);
-  botao.addEventListener('click', () => abrirFormulario(ev));
+  botao.addEventListener('click', () => abrirFormulario(oc));
   li.append(botao);
   return li;
 }
@@ -102,30 +139,33 @@ function atualizarCampos() {
   form.querySelectorAll('.so-horario').forEach((el) => { el.hidden = diaInteiro; });
   campo('ev-dias-campo').hidden = repeticao() !== 'semanal';
   campo('ev-ate-campo').hidden = repeticao() === '';
+  campo('ev-data-label').textContent = repeticao() ? 'Começa em' : 'Data'; // em séries, a data é o início
 }
 
 form.addEventListener('change', atualizarCampos);
 
-function abrirFormulario(ev, data = iso(new Date())) {
-  eventoEditado = ev;
+function abrirFormulario(oc, data = iso(new Date())) {
+  ocorrenciaEditada = oc;
+  const serie = oc?.serie;                          // o evento original (a regra da série)
   form.reset();
   campo('ev-msg').textContent = '';
-  campo('form-titulo').textContent = ev ? 'Editar evento' : 'Novo evento';
-  campo('ev-excluir').hidden = !ev;
+  campo('form-titulo').textContent = oc ? 'Editar evento' : 'Novo evento';
+  campo('ev-excluir').hidden = !oc;
 
-  campo('ev-titulo').value = ev?.titulo ?? '';
-  campo('ev-local').value = ev?.local ?? '';
-  campo('ev-data').value = ev?.data ?? data;
-  campo('ev-dia-inteiro').checked = ev?.diaInteiro ?? false;
-  campo('ev-inicio').value = ev?.inicio ?? '09:00';
-  campo('ev-fim').value = ev?.fim ?? '10:00';
-  campo('ev-ate').value = ev?.repetirAte ?? '';
+  // Título, local e horário vêm da ocorrência (podem ter exceção); o resto vem da série
+  campo('ev-titulo').value = oc?.titulo ?? '';
+  campo('ev-local').value = oc?.local ?? '';
+  campo('ev-data').value = serie?.data ?? data;
+  campo('ev-dia-inteiro').checked = serie?.diaInteiro ?? false;
+  campo('ev-inicio').value = oc?.inicio ?? '09:00';
+  campo('ev-fim').value = oc?.fim ?? '10:00';
+  campo('ev-ate').value = serie?.repetirAte ?? '';
 
-  const pessoas = ev?.pessoas ?? [pessoaLogada()];  // evento novo: já marca quem está logado
+  const pessoas = serie?.pessoas ?? [pessoaLogada()]; // evento novo: já marca quem está logado
   form.querySelectorAll('input[name="pessoas"]').forEach((i) => { i.checked = pessoas.includes(i.value); });
-  form.querySelector(`input[name="rep"][value="${ev?.recorrencia ?? ''}"]`).checked = true;
+  form.querySelector(`input[name="rep"][value="${serie?.recorrencia ?? ''}"]`).checked = true;
   form.querySelectorAll('input[name="dias"]').forEach((i) => {
-    i.checked = (ev?.diasSemana ?? []).includes(Number(i.value));
+    i.checked = (serie?.diasSemana ?? []).includes(Number(i.value));
   });
 
   atualizarCampos();
@@ -138,7 +178,7 @@ function erro(texto, foco) {
   foco.focus();
 }
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const titulo = campo('ev-titulo').value.trim();
   const data = campo('ev-data').value;
@@ -157,8 +197,9 @@ form.addEventListener('submit', (e) => {
   if (!diaInteiro && (!inicio || !fim)) return erro('Preencha o início e o fim, ou marque "Dia inteiro".', campo('ev-inicio'));
   if (!diaInteiro && fim < inicio) return erro('O fim precisa ser depois do início.', campo('ev-fim'));
 
+  const serie = ocorrenciaEditada?.serie;
   const evento = {
-    id: eventoEditado?.id ?? crypto.randomUUID(),
+    id: serie?.id ?? crypto.randomUUID(),
     titulo,
     local: campo('ev-local').value.trim() || null,
     data,
@@ -166,26 +207,50 @@ form.addEventListener('submit', (e) => {
     inicio: diaInteiro ? null : inicio,
     fim: diaInteiro ? null : fim,
     pessoas,
-    recorrencia: rep || null,                       // a repetição passa a aparecer na grade na lição 9
+    recorrencia: rep || null,
     diasSemana: rep === 'semanal' ? marcados('dias').map(Number) : [],
     repetirAte: rep ? campo('ev-ate').value || null : null,
-    criadoPor: eventoEditado?.criadoPor ?? pessoaLogada(),
+    criadoPor: serie?.criadoPor ?? pessoaLogada(),
   };
 
-  if (eventoEditado) EVENTOS[EVENTOS.indexOf(eventoEditado)] = evento;
-  else EVENTOS.push(evento);
+  if (!serie) {
+    EVENTOS.push(evento);
+    return fecharERedesenhar('Evento criado');
+  }
 
-  modal.close();
-  desenharMes();
-  aviso(eventoEditado ? 'Evento atualizado' : 'Evento criado');
+  if (serie.recorrencia) {
+    const escopo = await perguntarEscopo(`Salvar a mudança só em ${dataLonga(ocorrenciaEditada.data)} ou em todos?`);
+    if (!escopo) return;                            // "Voltar": continua no formulário
+    if (escopo === 'este') {
+      // Só este dia: grava a exceção (título, local e horário); pessoas e repetição ficam como na série
+      salvarExcecao(serie.id, ocorrenciaEditada.data, {
+        titulo, local: evento.local, inicio: evento.inicio, fim: evento.fim,
+      });
+      return fecharERedesenhar('Evento atualizado só neste dia');
+    }
+  }
+
+  EVENTOS[EVENTOS.indexOf(serie)] = evento;         // não repete, ou "Todos": troca a série inteira
+  fecharERedesenhar('Evento atualizado');
 });
 
-campo('ev-excluir').addEventListener('click', () => {
-  if (!confirm(`Excluir "${eventoEditado.titulo}"?`)) return;
-  EVENTOS.splice(EVENTOS.indexOf(eventoEditado), 1);
-  modal.close();
-  desenharMes();
-  aviso('Evento excluído');
+campo('ev-excluir').addEventListener('click', async () => {
+  const serie = ocorrenciaEditada.serie;
+  if (serie.recorrencia) {
+    const escopo = await perguntarEscopo(`Excluir só ${dataLonga(ocorrenciaEditada.data)} ou todos?`);
+    if (!escopo) return;
+    if (escopo === 'este') {
+      salvarExcecao(serie.id, ocorrenciaEditada.data, { cancelada: true });
+      return fecharERedesenhar('Evento excluído só neste dia');
+    }
+  } else if (!confirm(`Excluir "${serie.titulo}"?`)) {
+    return;
+  }
+  EVENTOS.splice(EVENTOS.indexOf(serie), 1);
+  for (let i = EXCECOES.length - 1; i >= 0; i--) {  // as exceções da série vão junto
+    if (EXCECOES[i].eventoId === serie.id) EXCECOES.splice(i, 1);
+  }
+  fecharERedesenhar('Evento excluído');
 });
 
 // ====== Fechar ======
@@ -193,12 +258,13 @@ campo('modal-fechar').addEventListener('click', () => modal.close());
 modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); }); // clique fora do cartão
 
 // ====== Quem abre o modal ======
-// Na grade: chip abre a edição do evento; o resto da célula abre o painel do dia
+// Na grade: chip abre a edição daquela ocorrência; o resto da célula abre o painel do dia
 grid.addEventListener('click', (e) => {
-  const chip = e.target.closest('.chip[data-id]');
-  if (chip) return abrirFormulario(EVENTOS.find((ev) => ev.id === chip.dataset.id));
   const cell = e.target.closest('.day-cell');
-  if (cell) abrirDia(cell.dataset.date);
+  if (!cell) return;
+  const chip = e.target.closest('.chip[data-id]');
+  if (chip) return abrirFormulario(eventosDoDia(cell.dataset.date).find((oc) => oc.id === chip.dataset.id));
+  abrirDia(cell.dataset.date);
 });
 
 campo('fab').addEventListener('click', () => abrirFormulario(null));

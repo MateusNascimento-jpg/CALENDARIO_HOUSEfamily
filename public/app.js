@@ -5,12 +5,7 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
 const grid = document.getElementById('month-grid');
 const titulo = document.querySelector('.date-title');
 
-// Data local no formato AAAA-MM-DD (nunca toISOString: ela usa UTC e pode voltar um dia)
-function iso(data) {
-  const m = String(data.getMonth() + 1).padStart(2, '0');
-  const d = String(data.getDate()).padStart(2, '0');
-  return `${data.getFullYear()}-${m}-${d}`;
-}
+// iso(), dataDeIso() e ocorrenciasDoDia() vêm do recorrencia.js (carregado antes)
 
 // Estado: qual mês está na tela (começa no mês de hoje)
 let ano = new Date().getFullYear();
@@ -55,12 +50,8 @@ function desenharMes() {
 const corDe = (id) => PESSOAS.find((p) => p.id === id)?.cor ?? '#ccc';
 const MAX_CHIPS = 3;
 
-// Eventos de uma data, em ordem: dia inteiro primeiro, depois pelo horário
-function eventosDoDia(data) {
-  return EVENTOS
-    .filter((ev) => ev.data === data)
-    .sort((a, b) => (a.diaInteiro ? '' : a.inicio).localeCompare(b.diaInteiro ? '' : b.inicio));
-}
+// Ocorrências de uma data (séries repetidas e exceções já aplicadas), em ordem
+const eventosDoDia = (data) => ocorrenciasDoDia(EVENTOS, EXCECOES, data);
 
 // Celular: bolinhas (uma por pessoa). Tela larga: chips com texto. O CSS mostra só um dos dois.
 function desenharEventos(eventos) {
@@ -80,7 +71,7 @@ function desenharEventos(eventos) {
   chips.className = 'day-events';
   for (const ev of eventos.slice(0, MAX_CHIPS)) {
     const chip = document.createElement('span');
-    chip.className = 'chip';
+    chip.className = ev.recorrencia ? 'chip recorrente' : 'chip'; // recorrente: ícone de repetição
     chip.dataset.id = ev.id;                        // o clique no chip abre a edição deste evento
     chip.textContent = ev.diaInteiro ? ev.titulo : `${ev.inicio} ${ev.titulo}`;
     chip.style.background = faixa(ev.pessoas.map(corDe));

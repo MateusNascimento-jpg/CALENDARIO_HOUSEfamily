@@ -1416,3 +1416,24 @@ button:active {
 .pill span {
   min-width: 36px;
 }
+
+/* ====== 13. Repetição ====== */
+/* Ícone de repetição antes do texto do chip (SVG desenhado em #111, a cor do texto dos chips) */
+.chip.recorrente::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a3 3 0 0 1 3-3h15'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a3 3 0 0 1-3 3H3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.escolha-botoes {
+  display: grid;
+  gap: 8px;
+}
+
+.escolha-botoes .login-link {
+  justify-self: center;
+}
