@@ -39,9 +39,60 @@ function desenharMes() {
     numero.classList.add('day-num');
     numero.textContent = dia.getDate();
 
-    cell.append(numero);
+    cell.append(numero, ...desenharEventos(eventosDoDia(iso(dia))));
     grid.append(cell);
   }
+}
+
+// ====== Eventos na grade ======
+const corDe = (id) => PESSOAS.find((p) => p.id === id)?.cor ?? '#ccc';
+const MAX_CHIPS = 3;
+
+// Eventos de uma data, em ordem: dia inteiro primeiro, depois pelo horário
+function eventosDoDia(data) {
+  return EVENTOS
+    .filter((ev) => ev.data === data)
+    .sort((a, b) => (a.diaInteiro ? '' : a.inicio).localeCompare(b.diaInteiro ? '' : b.inicio));
+}
+
+// Celular: bolinhas (uma por pessoa). Tela larga: chips com texto. O CSS mostra só um dos dois.
+function desenharEventos(eventos) {
+  if (eventos.length === 0) return [];
+
+  const bolinhas = document.createElement('div');
+  bolinhas.className = 'day-dots';
+  const pessoasDoDia = new Set(eventos.flatMap((ev) => ev.pessoas)); // Set: cada pessoa uma vez só
+  for (const id of pessoasDoDia) {
+    const bolinha = document.createElement('span');
+    bolinha.className = 'dot';
+    bolinha.style.setProperty('--c', corDe(id));
+    bolinhas.append(bolinha);
+  }
+
+  const chips = document.createElement('div');
+  chips.className = 'day-events';
+  for (const ev of eventos.slice(0, MAX_CHIPS)) {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = ev.diaInteiro ? ev.titulo : `${ev.inicio} ${ev.titulo}`;
+    chip.style.background = faixa(ev.pessoas.map(corDe));
+    chips.append(chip);
+  }
+  if (eventos.length > MAX_CHIPS) {
+    const mais = document.createElement('span');
+    mais.className = 'chip chip-more';
+    mais.textContent = `+${eventos.length - MAX_CHIPS} mais`;
+    chips.append(mais);
+  }
+
+  return [bolinhas, chips];
+}
+
+// Várias pessoas: faixas de cor lado a lado ("#a 0% 50%, #b 50% 100%")
+function faixa(cores) {
+  const parte = 100 / cores.length;
+  const paradas = cores.map((cor, i) => `${cor} ${i * parte}% ${(i + 1) * parte}%`);
+  return `linear-gradient(90deg, ${paradas.join(', ')})`;
 }
 
 // ====== Navegação ======

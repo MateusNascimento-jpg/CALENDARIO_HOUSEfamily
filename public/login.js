@@ -7,15 +7,9 @@
 //   #/sair          encerra a sessão
 //   #/ (ou vazio)   calendário, só com sessão
 
-// shortcut: dados e "servidor" falsos até a lição do Supabase (PIN de teste: 1234 para todos).
+// shortcut: "servidor" falso até a lição do Supabase (PIN de teste: 1234 para todos).
 // Trocar só o objeto `auth` pelas chamadas do Supabase Auth; a tela não muda.
-const PESSOAS = [
-  { id: 'p1', nome: 'Mateus', cor: '#fe99d9' },
-  { id: 'p2', nome: 'Pessoa 2', cor: '#ffe600' },
-  { id: 'p3', nome: 'Pessoa 3', cor: '#5ce1e6' },
-  { id: 'p4', nome: 'Pessoa 4', cor: '#7ed957' },
-  { id: 'p5', nome: 'Pessoa 5', cor: '#ff6502' },
-];
+// As pessoas (PESSOAS) vêm do dados.js.
 
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -232,5 +226,33 @@ function rota() {
   mostrarPasso('quem');
 }
 
+// ====== Complementos: hoje e mini calendário ======
+// MESES e iso() vêm do app.js (carregado antes).
+function desenharHoje() {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = agora.getMonth();
+  const mesAno = `${MESES[mes]} ${ano}`;
+
+  document.getElementById('hoje-num').textContent = agora.getDate();
+  document.getElementById('hoje-semana').textContent = agora.toLocaleDateString('pt-BR', { weekday: 'long' });
+  document.getElementById('hoje-mes').textContent = mesAno;
+  document.getElementById('mini-titulo').textContent = mesAno;
+
+  const mini = document.getElementById('mini-grid');
+  mini.replaceChildren();
+  const primeiroDia = new Date(ano, mes, 1).getDay();
+  for (let i = 0; i < 42; i++) {
+    const dia = new Date(ano, mes, 1 - primeiroDia + i);
+    const span = document.createElement('span');
+    span.textContent = dia.getDate();
+    if (dia.getMonth() !== mes) span.classList.add('other-month');
+    if (dia.getDay() === 0 || dia.getDay() === 6) span.classList.add('weekend');
+    if (iso(dia) === iso(agora)) span.classList.add('today');
+    mini.append(span);
+  }
+}
+
+desenharHoje();
 window.addEventListener('hashchange', rota);
 rota();

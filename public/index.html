@@ -14,6 +14,7 @@
   <!-- ====== Tela de login (rotas #/entrar, #/entrar/<id>, #/esqueci, #/redefinir) ====== -->
   <section id="login" class="login" hidden>
     <div class="login-head">
+      <p class="login-logo">Bueno's Dias<span aria-hidden="true">.</span></p>
       <p class="login-kicker">Você é muito especial!</p>
       <h1 class="login-title">Faça o seu login!</h1>
     </div>
@@ -78,6 +79,19 @@
         <p class="login-msg" id="redefinir-msg" role="alert"></p>
         <button class="login-btn" type="submit">Salvar PIN</button>
       </form>
+    </div>
+
+    <!-- Complementos: a data de hoje (pílula no celular, cartão no desktop) e o mês (só desktop) -->
+    <p class="login-hoje">
+      <span class="hoje-num" id="hoje-num"></span>
+      <span class="hoje-semana" id="hoje-semana"></span>
+      <span class="hoje-mes" id="hoje-mes"></span>
+    </p>
+
+    <div class="login-mini" aria-hidden="true">
+      <p class="mini-titulo" id="mini-titulo"></p>
+      <div class="mini-semana"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="mini-grid" id="mini-grid"></div>
     </div>
 
     <div class="login-video">
@@ -161,6 +175,7 @@
     </nav>
   </div>
 
+  <script src="/dados.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/login.js" defer></script>
 </body>

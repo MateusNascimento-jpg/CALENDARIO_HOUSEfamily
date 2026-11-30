@@ -768,3 +768,241 @@ button:active {
     transition: none;
   }
 }
+
+/* ====== 9. Eventos na grade ====== */
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;                       /* deixa o texto do chip encolher com reticências */
+}
+
+/* Celular: uma bolinha por pessoa que tem evento no dia */
+.day-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* Tela larga: chips com horário e título */
+.day-events {
+  display: none;
+}
+
+.chip {
+  padding: 2px 7px;
+  border: var(--line);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;            /* uma linha só, com "..." */
+  transition: transform .2s var(--bounce);
+}
+
+.chip:hover {
+  transform: translateX(4px) rotate(-1deg);
+}
+
+.chip-more {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (min-width: 760px) {
+  .day-dots {
+    display: none;
+  }
+
+  .day-events {
+    display: grid;
+    gap: 3px;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}
+
+/* ====== 10. Login: complementos (nome, hoje, mini calendário) ====== */
+.login {
+  grid-template-areas: "head" "card" "hoje" "video";
+  grid-template-rows: auto auto auto minmax(190px, 1fr);
+}
+
+.login-head { grid-area: head; }
+.login-card { grid-area: card; }
+.login-hoje { grid-area: hoje; }
+.login-mini { grid-area: mini; }
+.login-video { grid-area: video; }
+
+.login-logo {
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -.03em;
+}
+
+.login-logo span {
+  color: var(--orange);
+}
+
+/* Celular e tablet: pílula "(30) segunda-feira · novembro 2026" */
+.login-hoje {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.hoje-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.hoje-semana::first-letter {
+  text-transform: uppercase;
+}
+
+.hoje-mes::before {
+  content: "· ";
+}
+
+.login-mini {
+  display: none;                      /* só no desktop */
+}
+
+/* Desktop: hoje à esquerda, cartão no meio, mês à direita */
+@media (min-width: 1024px) {
+  .login {
+    grid-template-columns: 1fr minmax(0, 380px) 1fr;
+    grid-template-areas:
+      "head head head"
+      "hoje card mini"
+      "video video video";
+    grid-template-rows: auto auto minmax(190px, 1fr);
+    column-gap: 48px;
+  }
+
+  .login-hoje {
+    justify-self: end;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    width: 220px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--yellow);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .hoje-num {
+    order: 1;
+    width: auto;
+    height: auto;
+    border: none;
+    background: none;
+    font-size: 5.5rem;
+    line-height: .95;
+  }
+
+  .hoje-semana {
+    order: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .hoje-mes {
+    order: 2;
+    font-weight: 600;
+  }
+
+  .hoje-mes::before {
+    content: none;
+  }
+
+  .login-mini {
+    display: block;
+    justify-self: start;
+    width: 240px;
+    padding: 16px;
+    background: var(--paper);
+    border: var(--line);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .mini-titulo {
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .mini-semana,
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+  }
+
+  .mini-semana {
+    margin-bottom: 4px;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+
+  .mini-grid span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: .78rem;
+    font-weight: 600;
+  }
+
+  .mini-grid .weekend {
+    color: var(--orange);
+  }
+
+  .mini-grid .today {
+    background: var(--yellow);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+}
