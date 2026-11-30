@@ -1,23 +1,181 @@
-/* ====== Month grid ====== */
+/* ====== 1. Design tokens ====== */
+:root {
+  --pink: #fe99d9;
+  --orange: #ff6502;
+  --green: #1f9540;
+  --yellow: #ffe600;
+  --cyan: #5ce1e6;
+  --ink: #111111;
+  --paper: #fffdf7;
+  --cream: #fff6ec;
+  --line: 1.5px solid var(--ink);
+  --bounce: cubic-bezier(.215, .61, .355, 1);
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+/* ====== 2. Reset ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ====== 3. Header ====== */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--pink);
+  border-bottom: var(--line);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  margin-right: auto;
+}
+
+.date-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ====== 4. Buttons ====== */
+button {
+  font: inherit;
+  font-weight: 600;
+  font-size: .85rem;
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .2s var(--bounce), background .2s var(--bounce);
+}
+
+button:hover {
+  background: var(--yellow);
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+#prev,
+#next {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.viewswitch {
+  display: flex;
+  border: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.viewswitch button {
+  border: none;
+  border-radius: 0;
+}
+
+.viewswitch button + button {
+  border-left: var(--line);
+}
+
+#new-event {
+  font-family: var(--font-display);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#new-event:hover {
+  background: var(--green);
+}
+
+/* ====== 5. Month grid ====== */
 .weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 8px;
-    padding: 16px 16px 8px;
-    font-weight: 700;
-    text-align: center;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--yellow);
+  border-bottom: var(--line);
+  font-family: var(--font-display);
+  font-size: .62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  text-align: center;
+}
+
+.weekdays span {
+  padding: 7px 2px;
+}
+
+.weekdays span + span {
+  border-left: var(--line);
 }
 
 #month-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 8px;
-    padding: 8px 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .day-cell {
-    min-height: 100px;
-    padding: 6px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+  min-height: 74px;
+  padding: 4px;
+  background: var(--paper);
+  border-right: var(--line);
+  border-bottom: var(--line);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.day-cell:nth-child(7n) {
+  border-right: none;
+}
+
+/* ====== 6. Larger screens ====== */
+@media (min-width: 760px) {
+  header {
+    gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .logo {
+    font-size: 1.9rem;
+  }
+
+  .date-title {
+    font-size: 1.4rem;
+  }
+
+  .weekdays {
+    font-size: .78rem;
+  }
+
+  .weekdays span {
+    padding: 9px 4px;
+  }
+
+  .day-cell {
+    min-height: 118px;
+    padding: 8px;
+    font-size: 1.05rem;
+  }
 }
