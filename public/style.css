@@ -158,6 +158,29 @@ button:active {
   border-right: none;
 }
 
+.day-num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+
+.weekend .day-num {
+  color: var(--orange);
+}
+
+.today .day-num {
+  background: var(--yellow);
+  border-color: var(--ink);
+  color: var(--ink);                  /* hoje + fim de semana: volta a ser preto */
+}
+
+.other-month {
+  opacity: .38;
+}
+
 /* ====== 6. Larger screens ====== */
 @media (min-width: 760px) {
   header {
@@ -185,6 +208,11 @@ button:active {
     min-height: 118px;
     padding: 8px;
     font-size: 1.05rem;
+  }
+
+  .day-num {
+    width: 32px;
+    height: 32px;
   }
 }
 
