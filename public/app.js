@@ -27,9 +27,16 @@ function desenharMes() {
   for (let i = 0; i < 42; i++) {
     const dia = new Date(ano, mes, 1 - primeiroDia + i); // o Date ajusta dias fora do mês sozinho
 
-    const cell = document.createElement('div');
+    const eventos = eventosDoDia(iso(dia));
+
+    // Botão: dá para tocar, usar Tab/Enter, e o leitor de tela anuncia a data e os eventos
+    const cell = document.createElement('button');
+    cell.type = 'button';
     cell.classList.add('day-cell');
     cell.dataset.date = iso(dia);
+    const quantos = ['nenhum evento', '1 evento'][eventos.length] ?? `${eventos.length} eventos`;
+    cell.setAttribute('aria-label',
+      `${dia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${quantos}`);
 
     if (dia.getMonth() !== mes) cell.classList.add('other-month');
     if (dia.getDay() === 0 || dia.getDay() === 6) cell.classList.add('weekend');
@@ -39,7 +46,7 @@ function desenharMes() {
     numero.classList.add('day-num');
     numero.textContent = dia.getDate();
 
-    cell.append(numero, ...desenharEventos(eventosDoDia(iso(dia))));
+    cell.append(numero, ...desenharEventos(eventos));
     grid.append(cell);
   }
 }
@@ -74,6 +81,7 @@ function desenharEventos(eventos) {
   for (const ev of eventos.slice(0, MAX_CHIPS)) {
     const chip = document.createElement('span');
     chip.className = 'chip';
+    chip.dataset.id = ev.id;                        // o clique no chip abre a edição deste evento
     chip.textContent = ev.diaInteiro ? ev.titulo : `${ev.inicio} ${ev.titulo}`;
     chip.style.background = faixa(ev.pessoas.map(corDe));
     chips.append(chip);
@@ -89,10 +97,10 @@ function desenharEventos(eventos) {
 }
 
 // Várias pessoas: faixas de cor lado a lado ("#a 0% 50%, #b 50% 100%")
-function faixa(cores) {
+function faixa(cores, direcao = '90deg') {
   const parte = 100 / cores.length;
   const paradas = cores.map((cor, i) => `${cor} ${i * parte}% ${(i + 1) * parte}%`);
-  return `linear-gradient(90deg, ${paradas.join(', ')})`;
+  return `linear-gradient(${direcao}, ${paradas.join(', ')})`;
 }
 
 // ====== Navegação ======
