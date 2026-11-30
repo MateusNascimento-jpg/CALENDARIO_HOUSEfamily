@@ -61,3 +61,22 @@ document.getElementById('today').addEventListener('click', () => {
 });
 
 desenharMes();
+
+// ====== Visões (Mês, Dia, Agenda) ======
+// shortcut: só a visão Mês tem conteúdo; Dia e Agenda chegam na lição 12.
+// O seletor do desktop e a tab bar do celular mostram o mesmo estado.
+const botoesVisao = document.querySelectorAll('[data-view]');
+
+function escolherVisao(visao) {
+  botoesVisao.forEach((botao) => {
+    const ativo = botao.dataset.view === visao;
+    botao.classList.toggle('active', ativo);
+    botao.setAttribute('aria-pressed', ativo);
+  });
+}
+
+botoesVisao.forEach((botao) => {
+  botao.addEventListener('click', () => escolherVisao(botao.dataset.view));
+});
+
+escolherVisao('month');

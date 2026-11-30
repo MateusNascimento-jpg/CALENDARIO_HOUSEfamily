@@ -534,3 +534,237 @@ button:active {
     animation: none;
   }
 }
+
+/* ====== 8. App: estrutura e celular (mobile-first) ====== */
+/* Só o <main> rola; cabeçalho e tab bar ficam parados */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app header {
+  flex: none;
+}
+
+.app main {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)); /* espaço da tab bar */
+}
+
+.date-title {
+  flex: 1;                            /* o título ocupa o meio e empurra o Sair para a direita */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Celular: cabeçalho numa linha só */
+.app header {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 10px;
+}
+
+.app .logo {
+  font-size: 1rem;
+  margin-right: 2px;
+}
+
+.app .date-title {
+  font-size: .95rem;
+}
+
+/* A grade estica para ocupar a tela toda (6 semanas) */
+.month-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+#month-grid {
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+
+
+/* No celular: some o que a tab bar e o FAB substituem */
+#today,
+.viewswitch,
+#new-event {
+  display: none;
+}
+
+.viewswitch button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.logout {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  transition: transform .2s var(--bounce), background .2s var(--bounce);
+}
+
+.logout:hover {
+  background: var(--yellow);
+  transform: scale(1.1);
+}
+
+.logout:focus-visible,
+.fab:focus-visible,
+.tabbar button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Botão "+" flutuante */
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(64px + 16px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--shadow, rgba(17, 17, 17, .9));
+  transition: transform .25s var(--bounce), background .25s var(--bounce);
+}
+
+.fab:hover {
+  background: var(--green);
+  transform: rotate(90deg);
+}
+
+.fab:active {
+  transform: scale(.9);
+}
+
+/* Barra de abas embaixo */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom); /* barra do iPhone */
+  background: var(--paper);
+  border-top: var(--line);
+}
+
+.tabbar button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.tabbar button + button {
+  border-left: var(--line);
+}
+
+.tabbar button.active {
+  background: var(--yellow);
+}
+
+.tabbar svg {
+  transition: transform .25s var(--bounce);
+}
+
+.tabbar button.active svg {
+  transform: translateY(-2px) scale(1.12);
+}
+
+/* Tablet: mantém tab bar e FAB (é touch), com cabeçalho maior */
+@media (min-width: 760px) {
+  .app header {
+    gap: 8px;
+    padding: 12px 20px;
+  }
+
+  .app .logo {
+    font-size: 1.5rem;
+  }
+
+  .app .date-title {
+    font-size: 1.2rem;
+  }
+}
+
+/* Desktop: volta o cabeçalho completo, somem FAB e tab bar */
+@media (min-width: 1024px) {
+  .app main {
+    padding-bottom: 0;
+  }
+
+  #today,
+  #new-event {
+    display: inline-block;
+  }
+
+  .viewswitch {
+    display: flex;
+  }
+
+  .app .date-title {
+    flex: none;
+    font-size: 1.4rem;
+  }
+
+  .app header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .app .logo {
+    font-size: 1.9rem;
+  }
+
+  .viewswitch {
+    margin-left: auto;
+  }
+
+  .logo {
+    margin-right: 8px;              /* no desktop o espaço livre fica antes do seletor */
+  }
+
+  .logout {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fab,
+  .tabbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab,
+  .tabbar svg {
+    transition: none;
+  }
+}
