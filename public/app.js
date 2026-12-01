@@ -130,3 +130,21 @@ botoesVisao.forEach((botao) => {
 });
 
 escolherVisao('month');
+
+// ====== Agenda do banco, ao vivo ======
+// Chamado pelo login.js quando o calendário aparece. Lê tudo do Supabase e passa a ouvir mudanças:
+// quando alguém salva em outro celular, este relê e redesenha sozinho.
+let canalAgenda = null;
+let esperaRealtime = null;
+
+async function abrirAgenda() {
+  await carregarAgenda();
+  desenharMes();
+  if (canalAgenda) return;                          // ouvir uma vez só
+  canalAgenda = db.channel('agenda')
+    .on('postgres_changes', { event: '*', schema: 'public' }, () => {
+      clearTimeout(esperaRealtime);                 // um salvar mexe em várias linhas: junta tudo num redesenho
+      esperaRealtime = setTimeout(() => carregarAgenda().then(desenharMes).catch(console.error), 300);
+    })
+    .subscribe();
+}

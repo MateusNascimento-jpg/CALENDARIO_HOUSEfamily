@@ -1,7 +1,6 @@
 // ====== Painel do dia e formulário de evento ======
-// Usa do dados.js: PESSOAS, EVENTOS, EXCECOES. Do recorrencia.js: iso(). Do app.js: grid, eventosDoDia(),
-// desenharMes(), corDe(), faixa().
-// shortcut: salva só nos arrays (some ao recarregar); a lição do Supabase troca por gravação no banco.
+// Usa do dados.js: PESSOAS, EVENTOS, EXCECOES, pessoasProntas, salvarEvento(), excluirEvento(), salvarExcecao(),
+// carregarAgenda(). Do recorrencia.js: iso(). Do app.js: grid, eventosDoDia(), desenharMes(), corDe(), faixa().
 
 const modal = document.getElementById('modal');
 const secaoDia = document.getElementById('modal-dia');
@@ -61,12 +60,21 @@ secaoEscolha.addEventListener('click', (e) => {
   responderEscolha(botao.dataset.escopo);
 });
 
-// Grava ou troca a exceção de uma ocorrência (uma por evento + data)
-function salvarExcecao(eventoId, data, campos) {
-  const i = EXCECOES.findIndex((x) => x.eventoId === eventoId && x.data === data);
-  const excecao = { eventoId, data, cancelada: false, titulo: null, local: null, inicio: null, fim: null, ...campos };
-  if (i >= 0) EXCECOES[i] = excecao;
-  else EXCECOES.push(excecao);
+// Grava no banco, relê a agenda e fecha; se falhar, avisa no formulário e não perde o que foi digitado
+async function gravar(acao, texto) {
+  const botoes = modal.querySelectorAll('button');
+  botoes.forEach((b) => { b.disabled = true; });
+  try {
+    await acao();
+    await carregarAgenda();
+    fecharERedesenhar(texto);
+  } catch (falha) {
+    console.error(falha);
+    abrirModal('form');
+    campo('ev-msg').textContent = 'Não foi possível salvar. Confira a internet e tente de novo.';
+  } finally {
+    botoes.forEach((b) => { b.disabled = false; });
+  }
 }
 
 // ====== Painel do dia ======
@@ -111,8 +119,8 @@ function itemDoDia(oc) {
 campo('dia-novo').addEventListener('click', () => abrirFormulario(null, dataDoPainel));
 
 // ====== Formulário ======
-// Escolha de pessoas: um checkbox por pessoa, desenhado como avatar
-for (const p of PESSOAS) {
+// Escolha de pessoas: um checkbox por pessoa, desenhado como avatar (espera as pessoas virem do banco)
+pessoasProntas.then(() => { for (const p of PESSOAS) {
   const label = document.createElement('label');
   label.className = 'pick';
   const input = document.createElement('input');
@@ -128,7 +136,7 @@ for (const p of PESSOAS) {
   nome.textContent = p.nome;
   label.append(input, avatar, nome);
   campo('ev-pessoas').append(label);
-}
+} }).catch(() => {});                                // sem pessoas: o login.js já mostra o erro
 
 const marcados = (nome) => [...form.querySelectorAll(`input[name="${nome}"]:checked`)].map((i) => i.value);
 const repeticao = () => form.querySelector('input[name="rep"]:checked').value;
@@ -213,25 +221,21 @@ form.addEventListener('submit', async (e) => {
     criadoPor: serie?.criadoPor ?? pessoaLogada(),
   };
 
-  if (!serie) {
-    EVENTOS.push(evento);
-    return fecharERedesenhar('Evento criado');
-  }
+  if (!serie) return gravar(() => salvarEvento(evento), 'Evento criado');
 
   if (serie.recorrencia) {
     const escopo = await perguntarEscopo(`Salvar a mudança só em ${dataLonga(ocorrenciaEditada.data)} ou em todos?`);
     if (!escopo) return;                            // "Voltar": continua no formulário
     if (escopo === 'este') {
       // Só este dia: grava a exceção (título, local e horário); pessoas e repetição ficam como na série
-      salvarExcecao(serie.id, ocorrenciaEditada.data, {
+      return gravar(() => salvarExcecao({
+        eventoId: serie.id, data: ocorrenciaEditada.data,
         titulo, local: evento.local, inicio: evento.inicio, fim: evento.fim,
-      });
-      return fecharERedesenhar('Evento atualizado só neste dia');
+      }), 'Evento atualizado só neste dia');
     }
   }
 
-  EVENTOS[EVENTOS.indexOf(serie)] = evento;         // não repete, ou "Todos": troca a série inteira
-  fecharERedesenhar('Evento atualizado');
+  gravar(() => salvarEvento(evento), 'Evento atualizado'); // não repete, ou "Todos": troca a série inteira
 });
 
 campo('ev-excluir').addEventListener('click', async () => {
@@ -240,17 +244,13 @@ campo('ev-excluir').addEventListener('click', async () => {
     const escopo = await perguntarEscopo(`Excluir só ${dataLonga(ocorrenciaEditada.data)} ou todos?`);
     if (!escopo) return;
     if (escopo === 'este') {
-      salvarExcecao(serie.id, ocorrenciaEditada.data, { cancelada: true });
-      return fecharERedesenhar('Evento excluído só neste dia');
+      return gravar(() => salvarExcecao({ eventoId: serie.id, data: ocorrenciaEditada.data, cancelada: true }),
+        'Evento excluído só neste dia');
     }
   } else if (!confirm(`Excluir "${serie.titulo}"?`)) {
     return;
   }
-  EVENTOS.splice(EVENTOS.indexOf(serie), 1);
-  for (let i = EXCECOES.length - 1; i >= 0; i--) {  // as exceções da série vão junto
-    if (EXCECOES[i].eventoId === serie.id) EXCECOES.splice(i, 1);
-  }
-  fecharERedesenhar('Evento excluído');
+  gravar(() => excluirEvento(serie.id), 'Evento excluído'); // as exceções da série vão junto no banco
 });
 
 // ====== Fechar ======

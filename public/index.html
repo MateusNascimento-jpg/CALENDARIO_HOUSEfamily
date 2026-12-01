@@ -33,6 +33,10 @@
           <span class="login-avatar" id="pin-avatar" aria-hidden="true"></span>
           <h2 class="login-step-title" id="pin-name"></h2>
         </div>
+        <!-- E-mail: só no 1º acesso deste aparelho; depois fica salvo -->
+        <label class="login-label" for="pin-email" id="pin-email-rotulo">Seu e-mail (só no primeiro acesso)</label>
+        <input class="login-input" id="pin-email" type="email" autocomplete="username">
+        <button type="button" class="login-link" id="trocar-email" hidden></button>
         <label class="login-label" for="pin-input">Seu PIN de 4 dígitos</label>
         <div class="pin">
           <input class="pin-input" id="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" required>
@@ -279,6 +283,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="/dados.js" defer></script>
   <script src="/recorrencia.js" defer></script>
   <script src="/app.js" defer></script>

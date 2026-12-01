@@ -1,39 +1,97 @@
-// ====== Dados de teste ======
-// shortcut: arrays fixos até a lição do Supabase; lá eles viram as tabelas pessoas, eventos e evento_pessoas.
-// Carregado antes do app.js e do login.js, que leem estas duas constantes.
+// ====== Dados: Supabase ======
+// A chave publicável é pública por natureza (vai para o navegador de todo mundo).
+// Quem protege os dados são as políticas (RLS) do supabase/schema.sql: sem login, a agenda não aparece.
+const SUPABASE_URL = 'https://lceocifhiidugjvubwue.supabase.co';
+const SUPABASE_CHAVE = 'sb_publishable_u8so2PakUBzjbRJkViiBNQ_5gkIuiiB';
 
-const PESSOAS = [
-  { id: 'p1', nome: 'Mateus', cor: '#fe99d9' },
-  { id: 'p2', nome: 'Pessoa 2', cor: '#ffe600' },
-  { id: 'p3', nome: 'Pessoa 3', cor: '#5ce1e6' },
-  { id: 'p4', nome: 'Pessoa 4', cor: '#7ed957' },
-  { id: 'p5', nome: 'Pessoa 5', cor: '#ff6502' },
-];
+// pkce: o link do e-mail volta como ?code=..., sem misturar com as nossas rotas que usam #
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE, { auth: { flowType: 'pkce' } });
 
-// Dia inteiro: diaInteiro true, sem horário. Com horário: inicio e fim em "HH:MM".
-// Repetição: recorrencia ('diaria' | 'semanal' | 'mensal' | 'anual'), diasSemana (0 = domingo), repetirAte.
-// Em eventos que repetem, `data` é o dia em que a série começa.
-const EVENTOS = [
-  { id: 'e1', titulo: 'Natação', data: '2026-11-03', inicio: '07:00', fim: '08:00', pessoas: ['p2'],
-    recorrencia: 'semanal', diasSemana: [2, 4] },
-  { id: 'e2', titulo: 'Dentista', data: '2026-11-10', inicio: '14:30', fim: '15:30', pessoas: ['p1'] },
-  { id: 'e3', titulo: 'Reunião da escola', data: '2026-11-18', inicio: '19:00', fim: '20:30', pessoas: ['p1', 'p4'] },
-  { id: 'e4', titulo: 'Aniversário da vó', data: '2026-11-22', diaInteiro: true, pessoas: ['p1', 'p2', 'p3', 'p4', 'p5'],
-    recorrencia: 'anual' },
-  { id: 'e5', titulo: 'Mercado', data: '2026-11-30', inicio: '18:00', fim: '19:00', pessoas: ['p3'] },
-  { id: 'e6', titulo: 'Futebol', data: '2026-11-30', inicio: '20:00', fim: '21:30', pessoas: ['p5'] },
-  { id: 'e7', titulo: 'Inglês', data: '2026-12-02', inicio: '17:00', fim: '18:00', pessoas: ['p4'],
-    recorrencia: 'semanal', diasSemana: [3] },
-  { id: 'e8', titulo: 'Médico', data: '2026-12-04', inicio: '09:00', fim: '10:00', pessoas: ['p2'] },
-  { id: 'e9', titulo: 'Almoço em família', data: '2026-12-04', inicio: '12:00', fim: '14:00', pessoas: ['p1', 'p3'] },
-  { id: 'e10', titulo: 'Academia', data: '2026-12-04', inicio: '18:00', fim: '19:00', pessoas: ['p5'] },
-  { id: 'e11', titulo: 'Cinema', data: '2026-12-04', inicio: '20:30', fim: '22:30', pessoas: ['p4'] },
-  { id: 'e12', titulo: 'Viagem', data: '2026-12-19', diaInteiro: true, pessoas: ['p1', 'p2'] },
-  { id: 'e13', titulo: 'Pagar aluguel', data: '2026-10-31', diaInteiro: true, pessoas: ['p1'],
-    recorrencia: 'mensal' },                        // dia 31: em novembro cai no dia 30
-];
+// Cópias em memória que o resto do app lê; o banco é a fonte da verdade
+const PESSOAS = [];   // { id, nome, cor, user_id }
+const EVENTOS = [];   // { id, titulo, local, data, diaInteiro, inicio, fim, pessoas, recorrencia, diasSemana, repetirAte, criadoPor }
+const EXCECOES = [];  // { eventoId, data, cancelada, titulo, local, inicio, fim }
 
-// Exceções de séries: { eventoId, data (a ocorrência), cancelada, titulo, local, inicio, fim }
-const EXCECOES = [
-  { eventoId: 'e1', data: '2026-11-26', cancelada: true }, // sem natação nesta quinta
-];
+const trocarConteudo = (lista, itens) => lista.splice(0, lista.length, ...itens);
+
+// Banco guarda horário como timestamptz; o app usa "HH:MM" no fuso do aparelho
+const horaLocal = (ts) => (ts ? new Date(ts).toTimeString().slice(0, 5) : null);
+const momento = (data, hora) => (hora ? new Date(`${data}T${hora}`).toISOString() : null);
+
+async function checar(consulta) {
+  const { data, error } = await consulta;
+  if (error) throw error;
+  return data;
+}
+
+// Pessoas: a tela de login precisa delas antes do login (o schema libera só a leitura)
+const pessoasProntas = checar(db.from('pessoas').select('id, nome, cor, user_id').order('ordem'))
+  .then((linhas) => trocarConteudo(PESSOAS, linhas));
+
+// Agenda: só depois do login (as políticas bloqueiam antes)
+async function carregarAgenda() {
+  const [eventos, ligacoes, excecoes] = await Promise.all([
+    checar(db.from('eventos').select('*')),
+    checar(db.from('evento_pessoas').select('*')),
+    checar(db.from('excecoes').select('*')),
+  ]);
+  trocarConteudo(EVENTOS, eventos.map((e) => ({
+    id: e.id,
+    titulo: e.titulo,
+    local: e.local,
+    diaInteiro: e.dia_inteiro,
+    data: e.dia_inteiro ? e.data_inicio : iso(new Date(e.inicio)), // com horário: o dia local do início
+    inicio: horaLocal(e.inicio),
+    fim: horaLocal(e.fim),
+    pessoas: ligacoes.filter((l) => l.evento_id === e.id).map((l) => l.pessoa_id),
+    recorrencia: e.recorrencia,
+    diasSemana: e.dias_semana ?? [],
+    repetirAte: e.repetir_ate,
+    criadoPor: e.criado_por,
+  })));
+  trocarConteudo(EXCECOES, excecoes.map((x) => ({
+    eventoId: x.evento_id,
+    data: x.data_ocorrencia,
+    cancelada: x.cancelada,
+    titulo: x.titulo,
+    local: x.local,
+    inicio: horaLocal(x.inicio),
+    fim: horaLocal(x.fim),
+  })));
+}
+
+// Cria ou atualiza a série inteira (upsert) e troca a lista de pessoas dela
+// shortcut: 3 chamadas sem transação; se a internet cair no meio, as pessoas do evento podem ficar incompletas
+async function salvarEvento(ev) {
+  await checar(db.from('eventos').upsert({
+    id: ev.id,
+    titulo: ev.titulo,
+    local: ev.local,
+    dia_inteiro: ev.diaInteiro,
+    data_inicio: ev.diaInteiro ? ev.data : null,
+    data_fim: ev.diaInteiro ? ev.data : null,
+    inicio: ev.diaInteiro ? null : momento(ev.data, ev.inicio),
+    fim: ev.diaInteiro ? null : momento(ev.data, ev.fim),
+    recorrencia: ev.recorrencia,
+    dias_semana: ev.diasSemana.length ? ev.diasSemana : null,
+    repetir_ate: ev.repetirAte,
+    criado_por: ev.criadoPor,
+    atualizado_em: new Date().toISOString(),
+  }));
+  await checar(db.from('evento_pessoas').delete().eq('evento_id', ev.id));
+  await checar(db.from('evento_pessoas').insert(ev.pessoas.map((p) => ({ evento_id: ev.id, pessoa_id: p }))));
+}
+
+// Apaga a série; pessoas e exceções dela somem junto (on delete cascade)
+const excluirEvento = (id) => checar(db.from('eventos').delete().eq('id', id));
+
+// "Só este": grava ou troca a exceção daquele dia (uma por evento + data)
+const salvarExcecao = (x) => checar(db.from('excecoes').upsert({
+  evento_id: x.eventoId,
+  data_ocorrencia: x.data,
+  cancelada: x.cancelada ?? false,
+  titulo: x.titulo ?? null,
+  local: x.local ?? null,
+  inicio: momento(x.data, x.inicio),
+  fim: momento(x.data, x.fim),
+}, { onConflict: 'evento_id,data_ocorrencia' }));

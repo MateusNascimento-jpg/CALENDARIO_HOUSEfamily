@@ -1,33 +1,47 @@
 // ====== Login do Bueno's Dias ======
 // Rotas (depois do # na URL, funcionam em hospedagem estática):
 //   #/entrar        escolher quem é você
-//   #/entrar/<id>   PIN de 4 dígitos dessa pessoa
+//   #/entrar/<id>   PIN de 4 dígitos dessa pessoa (e o e-mail, só no 1º acesso do aparelho)
 //   #/esqueci       pedir o link de redefinição por e-mail
-//   #/redefinir     criar PIN novo (o link do e-mail abre aqui)
+//   #/redefinir     criar PIN novo (o link do e-mail volta para cá)
 //   #/sair          encerra a sessão
 //   #/ (ou vazio)   calendário, só com sessão
+// Contas: Supabase Auth, uma por pessoa. Usa do dados.js: db, PESSOAS, pessoasProntas.
 
-// shortcut: "servidor" falso até a lição do Supabase (PIN de teste: 1234 para todos).
-// Trocar só o objeto `auth` pelas chamadas do Supabase Auth; a tela não muda.
-// As pessoas (PESSOAS) vêm do dados.js.
+// O Supabase exige senha de 6+ caracteres; o sufixo completa o PIN de 4.
+// Ele está no código público, então não deixa o PIN mais forte: quem protege é o limite de tentativas do Supabase.
+const SUFIXO_PIN = '-bd';
+const SESSAO = 'bd-sessao';                         // id da pessoa logada neste aparelho
+const EMAILS = 'bd-emails';                         // { idDaPessoa: email } salvos neste aparelho
 
-const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const emailsSalvos = () => JSON.parse(localStorage.getItem(EMAILS) || '{}');
+const guardarEmail = (pessoaId, email) =>
+  localStorage.setItem(EMAILS, JSON.stringify({ ...emailsSalvos(), [pessoaId]: email }));
+
+// O link de "Esqueci meu PIN" volta como ?code=...; lido antes do Supabase limpar a URL
+const veioDoLinkDoEmail = new URLSearchParams(location.search).has('code');
+let temSessao = false;                              // há sessão do Supabase neste aparelho?
 
 const auth = {
-  async entrar(pessoaId, pin) {
-    await espera(400);
-    return pin === '1234';
+  // Devolve null se entrou, ou a mensagem de erro para mostrar
+  async entrar(pessoa, pin, email) {
+    const { data, error } = await db.auth.signInWithPassword({ email, password: pin + SUFIXO_PIN });
+    if (error?.status === 429) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+    if (error) return 'E-mail ou PIN incorreto. Tente de novo.';
+    if (data.user.id !== pessoa.user_id) {          // a conta existe, mas não é desta pessoa
+      await db.auth.signOut();
+      return `Esse e-mail não é da conta de ${pessoa.nome}.`;
+    }
+    temSessao = true;
+    return null;
   },
-  // Sempre responde igual, exista ou não o e-mail: não revela quem está cadastrado.
-  async pedirRedefinicao(email) {
-    await espera(600);
-  },
+  pedirRedefinicao: (email) => db.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/` }),
   async salvarPinNovo(pin) {
-    await espera(400);
+    const { data, error } = await db.auth.updateUser({ password: pin + SUFIXO_PIN });
+    if (error) throw error;
+    return data.user;
   },
 };
-
-const SESSAO = 'bd-sessao';
 
 // ====== Elementos ======
 const telaLogin = document.getElementById('login');
@@ -76,32 +90,57 @@ document.querySelectorAll('.pin-input').forEach(prepararPin);
 
 // ====== Passo 1: quem é você? ======
 const lista = document.getElementById('login-people');
-for (const p of PESSOAS) {
-  const botao = document.createElement('button');
-  botao.type = 'button';
-  botao.className = 'login-person';
-  botao.setAttribute('aria-label', `Entrar como ${p.nome}`);
-  const avatar = document.createElement('span');
-  avatar.className = 'login-avatar';
-  avatar.style.setProperty('--person', p.cor);
-  avatar.textContent = p.nome[0];
-  const nome = document.createElement('span');
-  nome.textContent = p.nome;
-  botao.append(avatar, nome);
-  botao.addEventListener('click', () => { location.hash = `#/entrar/${p.id}`; });
-  lista.append(botao);
+
+function desenharPessoas() {
+  if (PESSOAS.length === 0) lista.textContent = 'Ainda não há pessoas cadastradas.';
+  for (const p of PESSOAS) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'login-person';
+    botao.setAttribute('aria-label', `Entrar como ${p.nome}`);
+    const avatar = document.createElement('span');
+    avatar.className = 'login-avatar';
+    avatar.style.setProperty('--person', p.cor);
+    avatar.textContent = p.nome[0];
+    const nome = document.createElement('span');
+    nome.textContent = p.nome;
+    botao.append(avatar, nome);
+    botao.addEventListener('click', () => { location.hash = `#/entrar/${p.id}`; });
+    lista.append(botao);
+  }
 }
 
-// ====== Passo 2: PIN ======
+// ====== Passo 2: e-mail (1ª vez) e PIN ======
 const formPin = document.getElementById('form-pin');
 const pinInput = document.getElementById('pin-input');
 const pinMsg = document.getElementById('pin-msg');
+const pinEmail = document.getElementById('pin-email');
+const pinEmailRotulo = document.getElementById('pin-email-rotulo');
+const trocarEmail = document.getElementById('trocar-email');
 let pessoaAtual = null;
+
+function mostrarCampoEmail(mostrar) {
+  pinEmail.hidden = !mostrar;
+  pinEmailRotulo.hidden = !mostrar;
+  trocarEmail.hidden = mostrar;
+}
+
+trocarEmail.addEventListener('click', () => {
+  pinEmail.value = '';
+  mostrarCampoEmail(true);
+  pinEmail.focus();
+});
 
 pinInput.addEventListener('completo', () => formPin.requestSubmit());
 
 formPin.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const email = pinEmail.value.trim();
+  if (!email || !pinEmail.checkValidity()) {
+    mensagem(pinMsg, 'Digite seu e-mail, como nome@gmail.com.', true);
+    mostrarCampoEmail(true);
+    return pinEmail.focus();
+  }
   if (pinInput.value.length !== 4) {
     mensagem(pinMsg, 'Digite os 4 números do seu PIN.', true);
     tremer(pinInput);
@@ -110,14 +149,15 @@ formPin.addEventListener('submit', async (e) => {
   const botao = formPin.querySelector('.login-btn');
   botao.disabled = true;
   mensagem(pinMsg, 'Conferindo...');
-  const ok = await auth.entrar(pessoaAtual.id, pinInput.value);
+  const falha = await auth.entrar(pessoaAtual, pinInput.value, email);
   botao.disabled = false;
-  if (!ok) {
-    mensagem(pinMsg, 'PIN incorreto. Tente de novo.', true);
+  if (falha) {
+    mensagem(pinMsg, falha, true);
     tremer(pinInput);
     limparPin(pinInput);
     return pinInput.focus();
   }
+  guardarEmail(pessoaAtual.id, email);
   localStorage.setItem(SESSAO, pessoaAtual.id);
   location.hash = '#/';
 });
@@ -129,16 +169,17 @@ const esqueciMsg = document.getElementById('esqueci-msg');
 
 formEsqueci.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!emailInput.checkValidity()) {
+  if (!emailInput.checkValidity() || !emailInput.value.trim()) {
     mensagem(esqueciMsg, 'Digite um e-mail válido, como nome@gmail.com.', true);
     return emailInput.focus();
   }
   const botao = formEsqueci.querySelector('.login-btn');
   botao.disabled = true;
   mensagem(esqueciMsg, 'Enviando...');
-  await auth.pedirRedefinicao(emailInput.value.trim());
+  await auth.pedirRedefinicao(emailInput.value.trim()).catch(() => {});
   botao.disabled = false;
-  mensagem(esqueciMsg, 'Se esse e-mail estiver cadastrado, você vai receber um link em instantes.');
+  // Sempre a mesma resposta, exista ou não o e-mail: não revela quem está cadastrado
+  mensagem(esqueciMsg, 'Se esse e-mail estiver cadastrado, você vai receber um link em instantes. Abra o link neste mesmo aparelho.');
 });
 
 // ====== Passo 4: criar PIN novo ======
@@ -151,6 +192,9 @@ novoPin.addEventListener('completo', () => confPin.focus());
 
 formRedefinir.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!temSessao) {
+    return mensagem(redefinirMsg, 'Para criar o PIN novo, abra o link que chegou no seu e-mail.', true);
+  }
   if (novoPin.value.length !== 4) {
     mensagem(redefinirMsg, 'O PIN novo precisa ter 4 números.', true);
     tremer(novoPin);
@@ -164,11 +208,25 @@ formRedefinir.addEventListener('submit', async (e) => {
   }
   const botao = formRedefinir.querySelector('.login-btn');
   botao.disabled = true;
-  await auth.salvarPinNovo(novoPin.value);
-  botao.disabled = false;
-  limparPin(novoPin);
-  limparPin(confPin);
-  location.hash = '#/entrar';
+  try {
+    const usuario = await auth.salvarPinNovo(novoPin.value);
+    const pessoa = PESSOAS.find((p) => p.user_id === usuario.id);
+    limparPin(novoPin);
+    limparPin(confPin);
+    if (!pessoa) {                                  // conta sem pessoa ligada: não entra no calendário
+      await db.auth.signOut();
+      temSessao = false;
+      return mensagem(redefinirMsg, 'PIN salvo, mas esta conta ainda não está ligada a uma pessoa da família.', true);
+    }
+    guardarEmail(pessoa.id, usuario.email);
+    localStorage.setItem(SESSAO, pessoa.id);
+    location.hash = '#/';
+  } catch (falha) {
+    console.error(falha);
+    mensagem(redefinirMsg, 'Não foi possível salvar o PIN. Peça um link novo em "Esqueci meu PIN".', true);
+  } finally {
+    botao.disabled = false;
+  }
 });
 
 // ====== Roteador ======
@@ -183,14 +241,20 @@ function mostrarLogin(mostrar) {
   // Vídeo só toca na tela de login (economiza bateria) e respeita "reduzir movimento".
   const parado = !mostrar || matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (parado) video.pause(); else video.play().catch(() => {}); // autoplay bloqueado: fica o pôster
+  if (!mostrar) abrirAgenda().catch((falha) => {
+    console.error(falha);
+    aviso('Não foi possível carregar a agenda. Confira a internet.');
+  });
 }
 
 function rota() {
   const [, pagina, id] = location.hash.split('/'); // "#/entrar/p1" -> ["#", "entrar", "p1"]
-  const logado = PESSOAS.some((p) => p.id === localStorage.getItem(SESSAO));
+  const logado = temSessao && PESSOAS.some((p) => p.id === localStorage.getItem(SESSAO));
 
   if (pagina === 'sair') {
     localStorage.removeItem(SESSAO);
+    temSessao = false;
+    db.auth.signOut();
     return location.replace('#/entrar');
   }
 
@@ -212,10 +276,15 @@ function rota() {
     document.getElementById('pin-name').textContent = `Olá, ${pessoaAtual.nome}!`;
     mostrarPasso('pin');
     limparPin(pinInput);
-    return pinInput.focus();
+    const salvo = emailsSalvos()[pessoaAtual.id];
+    pinEmail.value = salvo ?? '';
+    trocarEmail.textContent = salvo ? `Não é ${salvo}? Trocar e-mail` : '';
+    mostrarCampoEmail(!salvo);
+    return (salvo ? pinInput : pinEmail).focus();
   }
   if (pagina === 'esqueci') {
     mostrarPasso('esqueci');
+    emailInput.value = (pessoaAtual && emailsSalvos()[pessoaAtual.id]) ?? '';
     return emailInput.focus();
   }
   if (pagina === 'redefinir') {
@@ -227,7 +296,7 @@ function rota() {
 }
 
 // ====== Complementos: hoje e mini calendário ======
-// MESES e iso() vêm do app.js (carregado antes).
+// MESES vem do app.js e iso() do recorrencia.js (carregados antes).
 function desenharHoje() {
   const agora = new Date();
   const ano = agora.getFullYear();
@@ -254,5 +323,21 @@ function desenharHoje() {
 }
 
 desenharHoje();
-window.addEventListener('hashchange', rota);
-rota();
+
+// ====== Início: espera as pessoas e a sessão chegarem do Supabase ======
+db.auth.onAuthStateChange((_evento, sessao) => { temSessao = Boolean(sessao); });
+
+Promise.all([pessoasProntas, db.auth.getSession()])
+  .then(([, { data }]) => {
+    temSessao = Boolean(data.session);
+    desenharPessoas();
+    if (veioDoLinkDoEmail) location.hash = '#/redefinir';
+    window.addEventListener('hashchange', rota);
+    rota();
+  })
+  .catch((falha) => {
+    console.error(falha);
+    mostrarLogin(true);
+    mostrarPasso('quem');
+    lista.textContent = 'Sem conexão com a agenda. Confira a internet e recarregue a página.';
+  });
