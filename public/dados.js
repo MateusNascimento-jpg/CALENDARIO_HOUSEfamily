@@ -25,8 +25,10 @@ async function checar(consulta) {
 }
 
 // Pessoas: a tela de login precisa delas antes do login (o schema libera só a leitura)
-const pessoasProntas = checar(db.from('pessoas').select('id, nome, cor, user_id').order('ordem'))
-  .then((linhas) => trocarConteudo(PESSOAS, linhas));
+async function carregarPessoas() {
+  trocarConteudo(PESSOAS, await checar(db.from('pessoas').select('id, nome, cor, user_id').order('ordem')));
+}
+const pessoasProntas = carregarPessoas();
 
 // Agenda: só depois do login (as políticas bloqueiam antes)
 async function carregarAgenda() {
@@ -63,7 +65,8 @@ async function carregarAgenda() {
 // Cria ou atualiza a série inteira (upsert) e troca a lista de pessoas dela
 // shortcut: 3 chamadas sem transação; se a internet cair no meio, as pessoas do evento podem ficar incompletas
 async function salvarEvento(ev) {
-  await checar(db.from('eventos').upsert({
+  // Evento novo vem sem id: o banco gera (gen_random_uuid) e devolve. crypto.randomUUID só existe em https/localhost.
+  const [{ id }] = await checar(db.from('eventos').upsert({
     id: ev.id,
     titulo: ev.titulo,
     local: ev.local,
@@ -77,9 +80,9 @@ async function salvarEvento(ev) {
     repetir_ate: ev.repetirAte,
     criado_por: ev.criadoPor,
     atualizado_em: new Date().toISOString(),
-  }));
-  await checar(db.from('evento_pessoas').delete().eq('evento_id', ev.id));
-  await checar(db.from('evento_pessoas').insert(ev.pessoas.map((p) => ({ evento_id: ev.id, pessoa_id: p }))));
+  }).select('id'));
+  await checar(db.from('evento_pessoas').delete().eq('evento_id', id));
+  await checar(db.from('evento_pessoas').insert(ev.pessoas.map((p) => ({ evento_id: id, pessoa_id: p }))));
 }
 
 // Apaga a série; pessoas e exceções dela somem junto (on delete cascade)

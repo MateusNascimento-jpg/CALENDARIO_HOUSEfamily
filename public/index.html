@@ -50,6 +50,36 @@
         <a class="login-link" href="#/esqueci">Esqueci meu PIN</a>
       </form>
 
+      <!-- 2b. Primeiro acesso: a pessoa convidada cria a conta e o PIN -->
+      <form class="login-step" data-step="cadastro" id="form-cadastro" novalidate hidden>
+        <a class="login-back" href="#/entrar">‹ Trocar pessoa</a>
+        <div class="login-who">
+          <span class="login-avatar" id="cad-avatar" aria-hidden="true"></span>
+          <h2 class="login-step-title" id="cad-nome"></h2>
+        </div>
+        <p class="login-help">Primeiro acesso: use o e-mail do seu convite e crie o seu PIN. Depois é só confirmar pelo link que chega no e-mail.</p>
+        <label class="login-label" for="cad-email">E-mail</label>
+        <input class="login-input" id="cad-email" type="email" autocomplete="username">
+        <label class="login-label" for="cad-pin">Crie um PIN de 4 dígitos</label>
+        <div class="pin">
+          <input class="pin-input" id="cad-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password">
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+        </div>
+        <label class="login-label" for="cad-conf">Repita o PIN</label>
+        <div class="pin">
+          <input class="pin-input" id="cad-conf" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password">
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+          <span class="pin-box" aria-hidden="true"></span>
+        </div>
+        <p class="login-msg" id="cad-msg" role="alert"></p>
+        <button class="login-btn" type="submit">Criar minha conta</button>
+      </form>
+
       <!-- 3. Esqueci o PIN: pede o e-mail -->
       <form class="login-step" data-step="esqueci" id="form-esqueci" novalidate hidden>
         <a class="login-back" href="#/entrar">‹ Voltar para o login</a>

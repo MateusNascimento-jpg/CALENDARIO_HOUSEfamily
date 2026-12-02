@@ -207,7 +207,7 @@ form.addEventListener('submit', async (e) => {
 
   const serie = ocorrenciaEditada?.serie;
   const evento = {
-    id: serie?.id ?? crypto.randomUUID(),
+    id: serie?.id,                                  // novo: sem id, o banco gera
     titulo,
     local: campo('ev-local').value.trim() || null,
     data,

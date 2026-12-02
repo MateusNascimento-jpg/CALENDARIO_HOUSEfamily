@@ -18,8 +18,9 @@ const emailsSalvos = () => JSON.parse(localStorage.getItem(EMAILS) || '{}');
 const guardarEmail = (pessoaId, email) =>
   localStorage.setItem(EMAILS, JSON.stringify({ ...emailsSalvos(), [pessoaId]: email }));
 
-// O link de "Esqueci meu PIN" volta como ?code=...; lido antes do Supabase limpar a URL
-const veioDoLinkDoEmail = new URLSearchParams(location.search).has('code');
+// Os links do e-mail voltam como /?redefinir&code=... ou /?confirmado&code=...; lido antes do Supabase limpar a URL
+const parametros = new URLSearchParams(location.search);
+const veioDoEmail = !parametros.has('code') ? null : parametros.has('confirmado') ? 'confirmado' : 'redefinir';
 let temSessao = false;                              // há sessão do Supabase neste aparelho?
 
 const auth = {
@@ -35,7 +36,13 @@ const auth = {
     temSessao = true;
     return null;
   },
-  pedirRedefinicao: (email) => db.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/` }),
+  pedirRedefinicao: (email) => db.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/?redefinir` }),
+  // Cria a conta; ela só vê a agenda depois de confirmar o e-mail E se o e-mail estiver nos convites
+  cadastrar: (email, pin) => db.auth.signUp({
+    email,
+    password: pin + SUFIXO_PIN,
+    options: { emailRedirectTo: `${location.origin}/?confirmado` },
+  }),
   async salvarPinNovo(pin) {
     const { data, error } = await db.auth.updateUser({ password: pin + SUFIXO_PIN });
     if (error) throw error;
@@ -162,6 +169,63 @@ formPin.addEventListener('submit', async (e) => {
   location.hash = '#/';
 });
 
+// ====== Passo 2b: primeiro acesso (cadastro pelo convite) ======
+const formCadastro = document.getElementById('form-cadastro');
+const cadEmail = document.getElementById('cad-email');
+const cadPin = document.getElementById('cad-pin');
+const cadConf = document.getElementById('cad-conf');
+const cadMsg = document.getElementById('cad-msg');
+
+cadPin.addEventListener('completo', () => cadConf.focus());
+
+formCadastro.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = cadEmail.value.trim().toLowerCase();
+  if (!email || !cadEmail.checkValidity()) {
+    mensagem(cadMsg, 'Digite o e-mail do seu convite, como nome@gmail.com.', true);
+    return cadEmail.focus();
+  }
+  if (cadPin.value.length !== 4) {
+    mensagem(cadMsg, 'O PIN precisa ter 4 números.', true);
+    tremer(cadPin);
+    return cadPin.focus();
+  }
+  if (cadConf.value !== cadPin.value) {
+    mensagem(cadMsg, 'Os dois PINs não são iguais. Repita o mesmo PIN.', true);
+    tremer(cadConf);
+    limparPin(cadConf);
+    return cadConf.focus();
+  }
+  const botao = formCadastro.querySelector('.login-btn');
+  botao.disabled = true;
+  mensagem(cadMsg, 'Criando...');
+  const { error } = await auth.cadastrar(email, cadPin.value);
+  botao.disabled = false;
+  if (error?.status === 429) return mensagem(cadMsg, 'Muitas tentativas. Espere alguns minutos e tente de novo.', true);
+  if (error) return mensagem(cadMsg, 'Não foi possível criar a conta. Confira o e-mail e tente de novo.', true);
+  guardarEmail(pessoaAtual.id, email);
+  limparPin(cadPin);
+  limparPin(cadConf);
+  mensagem(cadMsg, 'Quase lá! Abra o link que enviamos para o seu e-mail, neste mesmo aparelho, para confirmar.');
+});
+
+// Volta do link de confirmação: a conta já foi ligada à pessoa pelo banco (se o e-mail era um convite)
+async function concluirCadastro() {
+  const { data } = await db.auth.getSession();
+  await carregarPessoas();                          // o banco acabou de preencher o user_id
+  const pessoa = data.session && PESSOAS.find((p) => p.user_id === data.session.user.id);
+  if (!pessoa) {
+    if (data.session) await db.auth.signOut();
+    temSessao = false;
+    aviso(data.session ? 'Este e-mail não está na lista de convites.' : 'O link expirou ou foi aberto em outro aparelho.');
+    return '#/entrar';
+  }
+  guardarEmail(pessoa.id, data.session.user.email);
+  localStorage.setItem(SESSAO, pessoa.id);
+  aviso(`Bem-vindo, ${pessoa.nome}!`);
+  return '#/';
+}
+
 // ====== Passo 3: esqueci o PIN ======
 const formEsqueci = document.getElementById('form-esqueci');
 const emailInput = document.getElementById('email-input');
@@ -266,9 +330,22 @@ function rota() {
   mostrarLogin(true);
   card.style.setProperty('--person', 'var(--yellow)');
 
+  if (pagina === 'cadastro' && id) {
+    pessoaAtual = PESSOAS.find((p) => p.id === id);
+    if (!pessoaAtual) return location.replace('#/entrar');
+    card.style.setProperty('--person', pessoaAtual.cor);
+    const avatar = document.getElementById('cad-avatar');
+    avatar.style.setProperty('--person', pessoaAtual.cor);
+    avatar.textContent = pessoaAtual.nome[0];
+    document.getElementById('cad-nome').textContent = `Olá, ${pessoaAtual.nome}!`;
+    mostrarPasso('cadastro');
+    cadEmail.value = emailsSalvos()[pessoaAtual.id] ?? '';
+    return cadEmail.focus();
+  }
   if (pagina === 'entrar' && id) {
     pessoaAtual = PESSOAS.find((p) => p.id === id);
     if (!pessoaAtual) return location.replace('#/entrar');
+    if (!pessoaAtual.user_id) return location.replace(`#/cadastro/${id}`); // ainda sem conta: primeiro acesso
     card.style.setProperty('--person', pessoaAtual.cor);
     const avatar = document.getElementById('pin-avatar');
     avatar.style.setProperty('--person', pessoaAtual.cor);
@@ -328,10 +405,12 @@ desenharHoje();
 db.auth.onAuthStateChange((_evento, sessao) => { temSessao = Boolean(sessao); });
 
 Promise.all([pessoasProntas, db.auth.getSession()])
-  .then(([, { data }]) => {
+  .then(async ([, { data }]) => {
     temSessao = Boolean(data.session);
+    if (veioDoEmail) history.replaceState(null, '', location.pathname); // tira ?confirmado / ?redefinir da URL
+    if (veioDoEmail === 'redefinir') location.hash = '#/redefinir';
+    if (veioDoEmail === 'confirmado') location.hash = await concluirCadastro();
     desenharPessoas();
-    if (veioDoLinkDoEmail) location.hash = '#/redefinir';
     window.addEventListener('hashchange', rota);
     rota();
   })
