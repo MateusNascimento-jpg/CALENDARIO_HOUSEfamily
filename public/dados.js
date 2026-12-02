@@ -26,7 +26,22 @@ async function checar(consulta) {
 
 // Pessoas: a tela de login precisa delas antes do login (o schema libera só a leitura)
 async function carregarPessoas() {
-  trocarConteudo(PESSOAS, await checar(db.from('pessoas').select('id, nome, cor, user_id').order('ordem')));
+  trocarConteudo(PESSOAS, await checar(db.from('pessoas').select('id, nome, cor, user_id, foto_path').order('ordem')));
+}
+
+// Endereço público da foto no bucket 'fotos' (ou null se a pessoa ainda não tem foto)
+const fotoUrl = (pessoa) =>
+  pessoa.foto_path ? db.storage.from('fotos').getPublicUrl(pessoa.foto_path).data.publicUrl : null;
+
+// Troca a foto: envia o arquivo novo, aponta a pessoa para ele e apaga o antigo
+async function salvarFoto(pessoa, foto) {
+  const aleatorio = [...crypto.getRandomValues(new Uint8Array(12))] // funciona também em http na rede de casa
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  const caminho = `${aleatorio}.${foto.type === 'image/webp' ? 'webp' : 'jpg'}`;
+  await checar(db.storage.from('fotos').upload(caminho, foto, { contentType: foto.type }));
+  await checar(db.from('pessoas').update({ foto_path: caminho }).eq('id', pessoa.id));
+  if (pessoa.foto_path) await db.storage.from('fotos').remove([pessoa.foto_path]); // se falhar, sobra só um arquivo órfão
+  await carregarPessoas();
 }
 const pessoasProntas = carregarPessoas();
 

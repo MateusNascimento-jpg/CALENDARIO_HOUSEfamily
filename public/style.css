@@ -1437,3 +1437,103 @@ button:active {
 .escolha-botoes .login-link {
   justify-self: center;
 }
+
+/* ====== 14. Fotos ====== */
+.login-avatar {
+  background-size: cover;             /* a foto preenche o círculo (a cor fica por baixo enquanto carrega) */
+  background-position: center;
+}
+
+/* Avatar de quem está logado, no cabeçalho: abre "Minha foto" */
+.perfil {
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+}
+
+.perfil:hover {
+  background: none;
+  transform: scale(1.08);
+}
+
+.perfil:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.perfil .login-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+
+.perfil-grande {
+  width: 96px;
+  height: 96px;
+  margin: 4px auto 12px;
+  font-size: 2.4rem;
+}
+
+.perfil-sair {
+  display: grid;
+  place-items: center;
+  margin-top: 8px;
+  border: var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .perfil .login-avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Enquadrar a foto: o círculo mostra exatamente o que vai virar avatar */
+.recorte {
+  display: grid;
+  gap: 8px;
+}
+
+.recorte-canvas {
+  justify-self: center;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 6px;
+  border: var(--line);
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: grab;
+  touch-action: none;                 /* o dedo arrasta a foto, não rola a página */
+}
+
+.recorte-canvas:active {
+  cursor: grabbing;
+}
+
+.recorte-canvas:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.recorte-zoom {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+.recorte .login-link {
+  justify-self: center;
+}
+
+.modal-btn.secundario {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.modal-btn.secundario:hover {
+  background: var(--yellow);
+}

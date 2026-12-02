@@ -140,6 +140,8 @@ let esperaRealtime = null;
 async function abrirAgenda() {
   await carregarAgenda();
   desenharMes();
+  const eu = PESSOAS.find((p) => p.id === localStorage.getItem('bd-sessao'));
+  if (eu) preencherAvatar(document.getElementById('perfil-avatar'), eu); // quem está logado, no cabeçalho
   if (canalAgenda) return;                          // ouvir uma vez só
   canalAgenda = db.channel('agenda')
     .on('postgres_changes', { event: '*', schema: 'public' }, () => {
@@ -147,4 +149,12 @@ async function abrirAgenda() {
       esperaRealtime = setTimeout(() => carregarAgenda().then(desenharMes).catch(console.error), 300);
     })
     .subscribe();
+}
+
+// ====== Avatar: a foto da pessoa, ou a inicial na cor dela ======
+function preencherAvatar(el, pessoa) {
+  const url = fotoUrl(pessoa);
+  el.style.setProperty('--person', pessoa.cor);
+  el.style.backgroundImage = url ? `url("${url}")` : '';
+  el.textContent = url ? '' : pessoa.nome[0];
 }

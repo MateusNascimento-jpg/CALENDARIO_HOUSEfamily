@@ -107,8 +107,7 @@ function desenharPessoas() {
     botao.setAttribute('aria-label', `Entrar como ${p.nome}`);
     const avatar = document.createElement('span');
     avatar.className = 'login-avatar';
-    avatar.style.setProperty('--person', p.cor);
-    avatar.textContent = p.nome[0];
+    preencherAvatar(avatar, p);
     const nome = document.createElement('span');
     nome.textContent = p.nome;
     botao.append(avatar, nome);
@@ -335,8 +334,7 @@ function rota() {
     if (!pessoaAtual) return location.replace('#/entrar');
     card.style.setProperty('--person', pessoaAtual.cor);
     const avatar = document.getElementById('cad-avatar');
-    avatar.style.setProperty('--person', pessoaAtual.cor);
-    avatar.textContent = pessoaAtual.nome[0];
+    preencherAvatar(avatar, pessoaAtual);
     document.getElementById('cad-nome').textContent = `Olá, ${pessoaAtual.nome}!`;
     mostrarPasso('cadastro');
     cadEmail.value = emailsSalvos()[pessoaAtual.id] ?? '';
@@ -348,8 +346,7 @@ function rota() {
     if (!pessoaAtual.user_id) return location.replace(`#/cadastro/${id}`); // ainda sem conta: primeiro acesso
     card.style.setProperty('--person', pessoaAtual.cor);
     const avatar = document.getElementById('pin-avatar');
-    avatar.style.setProperty('--person', pessoaAtual.cor);
-    avatar.textContent = pessoaAtual.nome[0];
+    preencherAvatar(avatar, pessoaAtual);
     document.getElementById('pin-name').textContent = `Olá, ${pessoaAtual.nome}!`;
     mostrarPasso('pin');
     limparPin(pinInput);

@@ -32,6 +32,7 @@ function aviso(texto) {
 function abrirModal(qual) {
   secaoDia.hidden = qual !== 'dia';
   secaoEscolha.hidden = qual !== 'escolha';
+  campo('modal-perfil').hidden = qual !== 'perfil';
   form.hidden = qual !== 'form';
   if (!modal.open) modal.showModal();               // <dialog> nativo: prende o foco e fecha no Esc
 }
@@ -129,8 +130,7 @@ pessoasProntas.then(() => { for (const p of PESSOAS) {
   input.value = p.id;
   const avatar = document.createElement('span');
   avatar.className = 'login-avatar';
-  avatar.style.setProperty('--person', p.cor);
-  avatar.textContent = p.nome[0];
+  preencherAvatar(avatar, p);
   const nome = document.createElement('span');
   nome.className = 'pick-nome';
   nome.textContent = p.nome;
