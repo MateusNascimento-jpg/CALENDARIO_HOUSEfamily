@@ -152,6 +152,34 @@ function atualizarCampos() {
 
 form.addEventListener('change', atualizarCampos);
 
+// ====== Histórico do evento (quem criou e mudou) ======
+const ACOES = { criou: 'Criado', alterou: 'Alterado', excluiu: 'Excluído', alterou_dia: 'alterado', excluiu_dia: 'excluído' };
+
+async function mostrarHistorico(eventoId) {
+  const bloco = campo('ev-historico-bloco');
+  const lista = campo('ev-historico');
+  bloco.hidden = true;
+  bloco.open = false;
+  lista.replaceChildren();
+  if (!eventoId) return;                            // evento novo: ainda não tem histórico
+  try {
+    const registros = await historicoDoEvento(eventoId);
+    if (ocorrenciaEditada?.serie?.id !== eventoId) return; // o formulário já mudou de evento enquanto carregava
+    for (const h of registros) {
+      const dia = h.data_ocorrencia ? `Dia ${h.data_ocorrencia.slice(8, 10)}/${h.data_ocorrencia.slice(5, 7)} ` : '';
+      const quem = h.pessoa_id ? nomeDe(h.pessoa_id) : 'alguém';
+      const quando = new Date(h.feito_em).toLocaleString('pt-BR',
+        { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const item = document.createElement('li');
+      item.textContent = `${dia}${ACOES[h.acao]} por ${quem} · ${quando}`;
+      lista.append(item);
+    }
+    bloco.hidden = registros.length === 0;
+  } catch (falha) {
+    console.error(falha);                           // sem histórico na tela; o resto do formulário segue funcionando
+  }
+}
+
 function abrirFormulario(oc, data = iso(new Date())) {
   ocorrenciaEditada = oc;
   const serie = oc?.serie;                          // o evento original (a regra da série)
@@ -159,6 +187,7 @@ function abrirFormulario(oc, data = iso(new Date())) {
   campo('ev-msg').textContent = '';
   campo('form-titulo').textContent = oc ? 'Editar evento' : 'Novo evento';
   campo('ev-excluir').hidden = !oc;
+  mostrarHistorico(serie?.id);
 
   // Título, local e horário vêm da ocorrência (podem ter exceção); o resto vem da série
   campo('ev-titulo').value = oc?.titulo ?? '';

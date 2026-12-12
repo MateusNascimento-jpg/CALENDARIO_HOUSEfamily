@@ -100,6 +100,13 @@ async function salvarEvento(ev) {
   await checar(db.from('evento_pessoas').insert(ev.pessoas.map((p) => ({ evento_id: id, pessoa_id: p }))));
 }
 
+// Histórico de um evento (o banco anota sozinho; ver supabase/005_historico.sql), mais recente primeiro
+const historicoDoEvento = (id) => checar(db.from('historico')
+  .select('acao, data_ocorrencia, pessoa_id, feito_em')
+  .eq('evento_id', id)
+  .order('feito_em', { ascending: false })
+  .limit(10));
+
 // Apaga a série; pessoas e exceções dela somem junto (on delete cascade)
 const excluirEvento = (id) => checar(db.from('eventos').delete().eq('id', id));
 

@@ -1890,3 +1890,24 @@ html[data-escuro="sim"] :is(button:hover, .today .day-num, .tabbar button.active
   .modal-fechar, .pill:hover span, .hoje-num, .login-hoje) {
   color: #111;
 }
+
+/* ====== 17. Histórico do evento ====== */
+.historico {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  font-size: .85rem;
+}
+
+.historico summary {
+  min-height: 32px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.historico-lista {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-left: 18px;
+}

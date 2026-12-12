@@ -362,6 +362,12 @@
 
         <button type="submit" class="modal-btn">Salvar evento</button>
         <button type="button" class="modal-btn-excluir" id="ev-excluir" hidden>Excluir evento</button>
+
+        <!-- Histórico: quem criou e mudou este evento (só ao editar, e só se houver registro) -->
+        <details class="historico" id="ev-historico-bloco" hidden>
+          <summary>Histórico</summary>
+          <ul class="historico-lista" id="ev-historico"></ul>
+        </details>
       </form>
     </div>
   </dialog>
