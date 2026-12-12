@@ -3,6 +3,8 @@
 {
   "name": "buenos-dias",
   "compatibility_date": "2026-12-01",
+  // Mantém ligado o endereço buenos-dias.<subdomínio>.workers.dev a cada deploy
+  "workers_dev": true,
   // Publica só a pasta public/ (o app); server/, supabase/, tests/ etc. ficam de fora
   "assets": { "directory": "./public" }
 }
