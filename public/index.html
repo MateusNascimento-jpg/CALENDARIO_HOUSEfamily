@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;600;700&family=Gelasio:wght@700&family=Mr+Dafoe&display=swap">
   <link rel="stylesheet" href="/style.css">
+  <script src="/tema.js"></script>
 </head>
 <body>
   <!-- ====== Tela de login (rotas #/entrar, #/entrar/<id>, #/esqueci, #/redefinir) ====== -->
@@ -263,6 +264,21 @@
         </div>
         <button type="button" class="modal-btn" id="perfil-escolher">Escolher foto</button>
         <p class="login-msg" id="perfil-msg" role="alert"></p>
+        <!-- Configurações deste aparelho -->
+        <div class="config">
+          <p class="login-label" id="rotulo-tema">Tema de cores</p>
+          <div class="temas" role="radiogroup" aria-labelledby="rotulo-tema">
+            <label class="tema"><input type="radio" name="tema" value="tropical"><span style="--a: #fe99d9; --b: #ffe600"></span>Tropical</label>
+            <label class="tema"><input type="radio" name="tema" value="oceano"><span style="--a: #5ce1e6; --b: #c9b8ff"></span>Oceano</label>
+            <label class="tema"><input type="radio" name="tema" value="frutas"><span style="--a: #ff6502; --b: #7ed957"></span>Frutas</label>
+          </div>
+          <p class="login-label" id="rotulo-modo">Modo escuro</p>
+          <div class="pills" role="radiogroup" aria-labelledby="rotulo-modo">
+            <label class="pill"><input type="radio" name="modo" value="auto"><span>Igual ao celular</span></label>
+            <label class="pill"><input type="radio" name="modo" value="claro"><span>Claro</span></label>
+            <label class="pill"><input type="radio" name="modo" value="escuro"><span>Escuro</span></label>
+          </div>
+        </div>
         <a class="modal-btn-excluir perfil-sair" href="#/sair">Sair da conta</a>
       </section>
 

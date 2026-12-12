@@ -15,6 +15,11 @@
   --lavender: #8b91bb;            /* fundo do vídeo do login */
   --font-script: "Mr Dafoe", cursive;
   --font-serif: "Gelasio", Georgia, serif;
+  --shadow: rgba(17, 17, 17, .9);    /* sombras duras */
+  /* Tema (tropical é o padrão): cabeçalho, faixa dos dias e painel do Dia */
+  --hdr: var(--pink);
+  --band: var(--yellow);
+  --side: #17803a;                   /* verde um tom mais escuro: texto branco legível */
 }
 
 /* ====== 2. Reset ====== */
@@ -42,7 +47,7 @@ header {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: var(--pink);
+  background: var(--hdr);
   border-bottom: var(--line);
 }
 
@@ -120,7 +125,7 @@ button:active {
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: var(--yellow);
+  background: var(--band);
   border-bottom: var(--line);
   font-family: var(--font-display);
   font-size: .62rem;
@@ -258,7 +263,7 @@ button:active {
   background: var(--paper);
   border: var(--line);
   border-radius: 16px;
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: 6px 6px 0 var(--shadow);
 }
 
 .login-step {
@@ -325,7 +330,7 @@ button:active {
 .login-person:hover .login-avatar,
 .login-person:focus-visible .login-avatar {
   transform: translate(-2px, -2px);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 
 .login-who {
@@ -641,7 +646,7 @@ button:active {
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 4px 4px 0 var(--shadow, rgba(17, 17, 17, .9));
+  box-shadow: 4px 4px 0 var(--shadow);
   transition: transform .25s var(--bounce), background .25s var(--bounce);
 }
 
@@ -872,7 +877,7 @@ button:active {
   background: var(--paper);
   border: var(--line);
   border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
   font-size: .85rem;
   font-weight: 600;
 }
@@ -922,7 +927,7 @@ button:active {
     padding: 20px 22px;
     border-radius: 16px;
     background: var(--yellow);
-    box-shadow: 6px 6px 0 var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
   }
 
   .hoje-num {
@@ -961,7 +966,7 @@ button:active {
     background: var(--paper);
     border: var(--line);
     border-radius: 16px;
-    box-shadow: 6px 6px 0 var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
   }
 
   .mini-titulo {
@@ -1046,7 +1051,7 @@ button:active {
   border-radius: 16px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 8px 8px 0 var(--ink);
+  box-shadow: 8px 8px 0 var(--shadow);
 }
 
 .modal[open] {
@@ -1145,7 +1150,7 @@ button:active {
               var(--faixa) border-box;        /* a faixa de cor das pessoas fica na borda esquerda */
   border: var(--line);
   border-left: 12px solid transparent;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
   transition: transform .2s var(--bounce), box-shadow .2s var(--bounce);
 }
 
@@ -1153,7 +1158,7 @@ button:active {
   background: linear-gradient(var(--cream), var(--cream)) padding-box,
               var(--faixa) border-box;
   transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: 5px 5px 0 var(--shadow);
 }
 
 .dia-hora {
@@ -1174,7 +1179,7 @@ button:active {
 .dia-vazio {
   margin-bottom: 14px;
   padding: 18px;
-  border: 1.5px dashed rgba(17, 17, 17, .35);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 12px;
   text-align: center;
   font-size: .9rem;
@@ -1506,7 +1511,7 @@ button:active {
   margin-bottom: 6px;
   border: var(--line);
   border-radius: 50%;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
   cursor: grab;
   touch-action: none;                 /* o dedo arrasta a foto, não rola a página */
 }
@@ -1554,7 +1559,7 @@ body[data-visao="agenda"] #next {
   border: var(--line);
   border-radius: 10px;
   background: var(--fundo, var(--paper));
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
   color: #111;
   font-weight: 400;
   text-align: left;
@@ -1564,7 +1569,7 @@ body[data-visao="agenda"] #next {
 .cartao:hover {
   background: var(--fundo, var(--paper));  /* não deixa o hover amarelo dos botões tapar a cor */
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: 6px 6px 0 var(--shadow);
 }
 
 .cartao:focus-visible {
@@ -1593,7 +1598,7 @@ body[data-visao="agenda"] #next {
 
 .vazio {
   padding: 22px;
-  border: 1.5px dashed rgba(17, 17, 17, .35);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 12px;
   text-align: center;
   font-size: .95rem;
@@ -1613,7 +1618,7 @@ body[data-visao="agenda"] #next {
   align-items: baseline;
   gap: 2px 10px;
   padding: 14px 16px;
-  background: #17803a;                /* verde do painel, um tom mais escuro: texto branco legível (5:1) */
+  background: var(--side);             /* verde do painel, um tom mais escuro: texto branco legível (5:1) */
   color: #fff;
   border-bottom: var(--line);
 }
@@ -1647,7 +1652,7 @@ body[data-visao="agenda"] #next {
   color: var(--ink);
   font-size: .8rem;
   font-weight: 700;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 
 .dv-corpo {
@@ -1712,7 +1717,7 @@ body[data-visao="agenda"] #next {
   border: var(--line);
   border-radius: 999px;
   background: var(--paper);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: .9rem;
@@ -1732,7 +1737,7 @@ body[data-visao="agenda"] #next {
   grid-template-columns: 14px 1fr;
   column-gap: 12px;
   border-radius: 12px;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 
 .agenda-view .cartao::before {             /* barra vertical com a cor de cada pessoa */
@@ -1794,4 +1799,94 @@ body[data-visao="agenda"] #next {
     animation: none;
     transition: none;
   }
+}
+
+/* ====== 16. Temas de cor e modo escuro ====== */
+/* O tema e o modo ficam no <html> (data-tema, data-escuro), aplicados pelo tema.js antes da página aparecer */
+html[data-tema="oceano"] {
+  --hdr: var(--cyan);
+  --band: #c9b8ff;
+  --side: #675bf4;                    /* roxo: texto branco com contraste 4,8:1 */
+}
+
+html[data-tema="frutas"] {
+  --hdr: var(--orange);
+  --band: #7ed957;
+  --side: #c2410c;                    /* laranja escuro: texto branco com contraste 5,2:1 */
+}
+
+html[data-escuro="sim"] {
+  color-scheme: dark;                 /* barras de rolagem, campos de data etc. também ficam escuros */
+  --pink: #c25e9b;
+  --orange: #c2521a;
+  --green: #2c9e4f;
+  --yellow: #d9c200;
+  --cyan: #3fa8ad;
+  --paper: #1d1d26;
+  --cream: #26262f;
+  --ink: #f2efe6;                     /* tinta clara: texto e bordas */
+  --shadow: rgba(0, 0, 0, .85);
+}
+
+/* Sobre as faixas coloridas o texto continua escuro: tinta clara ali ficaria ilegível */
+html[data-escuro="sim"] header,
+html[data-escuro="sim"] .weekdays {
+  color: #111;
+}
+
+/* Na Agenda o cartão é da cor do papel: o texto segue a tinta (no Dia o fundo é colorido e fica #111) */
+.agenda-view .cartao {
+  color: var(--ink);
+}
+
+/* Escolha do tema em "Minha foto" */
+.temas {
+  display: flex;
+  gap: 16px;
+}
+
+.tema {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tema input {
+  position: absolute;
+  opacity: 0;                         /* escondido, mas recebe Tab e setas */
+}
+
+.tema span {
+  width: 32px;
+  height: 32px;
+  border: var(--line);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+}
+
+.tema input:checked + span {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ink); /* anel duplo = escolhido */
+}
+
+.tema input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.config {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 6px;
+  padding-top: 16px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+/* No escuro, a tinta é clara: sobre fundos amarelos e coloridos o texto volta a ser escuro */
+html[data-escuro="sim"] :is(button:hover, .today .day-num, .tabbar button.active, .ag-data.hoje,
+  .modal-fechar, .pill:hover span, .hoje-num, .login-hoje) {
+  color: #111;
 }
