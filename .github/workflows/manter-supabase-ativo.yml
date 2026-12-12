@@ -1,0 +1,20 @@
+# O Supabase grátis pausa o projeto depois de 7 dias sem uso do banco.
+# Este "ping" faz uma leitura leve a cada 3 dias para contar como uso.
+# Usa só a chave pública (a mesma do public/dados.js). Sem login, ele lê apenas a tabela pessoas.
+# Atenção: o GitHub desativa tarefas agendadas em repositórios sem commits por 60 dias.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: "0 12 */3 * *"   # 12:00 UTC (9h em Brasília), a cada 3 dias
+  workflow_dispatch:          # botão "Run workflow" para testar na mão
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler uma linha do banco
+        run: |
+          curl --fail --silent --show-error \
+            "https://lceocifhiidugjvubwue.supabase.co/rest/v1/pessoas?select=id&limit=1" \
+            -H "apikey: sb_publishable_u8so2PakUBzjbRJkViiBNQ_5gkIuiiB"

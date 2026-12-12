@@ -1,0 +1,8 @@
+// Configuração do deploy no Cloudflare (Workers com arquivos estáticos).
+// O Cloudflare roda "npx wrangler deploy" a cada push na main e lê este arquivo.
+{
+  "name": "buenos-dias",
+  "compatibility_date": "2026-12-01",
+  // Publica só a pasta public/ (o app); server/, supabase/, tests/ etc. ficam de fora
+  "assets": { "directory": "./public" }
+}
