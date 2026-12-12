@@ -70,7 +70,8 @@ async function api(caminho, chave, opcoes = {}) {
     headers: { apikey: chave, Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json', ...opcoes.headers },
   });
   if (!resposta.ok) throw new Error(`${caminho}: ${resposta.status} ${await resposta.text()}`);
-  return resposta.status === 204 ? null : resposta.json();
+  const corpo = await resposta.text();               // gravar (201/204) responde sem corpo
+  return corpo ? JSON.parse(corpo) : null;
 }
 
 async function carregarDados(chave) {
@@ -120,6 +121,7 @@ async function rodar() {
   const dados = await carregarDados(chave);
   const ontem = new Date(agora.getTime() - 2 * 864e5).toISOString();
   const jaMandados = await api(`/rest/v1/lembretes_enviados?select=chave&enviado_em=gte.${ontem}`, chave);
+  console.log(`Já enviados (últimos 2 dias): ${jaMandados.length}`);
   const lembretes = escolherLembretes(dados, agora, new Set(jaMandados.map((l) => l.chave)));
   if (lembretes.length === 0) return console.log('Nada para mandar agora.');
 
