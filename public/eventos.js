@@ -1,6 +1,6 @@
 // ====== Painel do dia e formulário de evento ======
 // Usa do dados.js: PESSOAS, EVENTOS, EXCECOES, pessoasProntas, salvarEvento(), excluirEvento(), salvarExcecao(),
-// carregarAgenda(). Do recorrencia.js: iso(). Do app.js: grid, eventosDoDia(), desenharMes(), corDe(), faixa().
+// carregarAgenda(). Do recorrencia.js: iso(). Do app.js: grid, eventosDoDia(), desenhar(), corDe(), faixa().
 
 const modal = document.getElementById('modal');
 const secaoDia = document.getElementById('modal-dia');
@@ -39,7 +39,7 @@ function abrirModal(qual) {
 
 function fecharERedesenhar(texto) {
   modal.close();
-  desenharMes();
+  desenhar();
   aviso(texto);
 }
 
@@ -262,10 +262,13 @@ modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); 
 grid.addEventListener('click', (e) => {
   const cell = e.target.closest('.day-cell');
   if (!cell) return;
+  if (e.target.closest('.chip-more')) return escolherVisao('day', cell.dataset.date); // "+N mais" abre o Dia
   const chip = e.target.closest('.chip[data-id]');
   if (chip) return abrirFormulario(eventosDoDia(cell.dataset.date).find((oc) => oc.id === chip.dataset.id));
   abrirDia(cell.dataset.date);
 });
 
-campo('fab').addEventListener('click', () => abrirFormulario(null));
-campo('new-event').addEventListener('click', () => abrirFormulario(null));
+// Na visão Dia, o evento novo já vem com o dia que está na tela
+const novoEvento = () => abrirFormulario(null, visao === 'day' ? iso(diaAtual) : undefined);
+campo('fab').addEventListener('click', novoEvento);
+campo('new-event').addEventListener('click', novoEvento);

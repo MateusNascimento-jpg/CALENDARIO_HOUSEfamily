@@ -174,6 +174,26 @@
         <div id="month-grid">
         </div>
       </section>
+
+      <!-- Visão Dia: painel com a data e a linha do tempo dos eventos -->
+      <section class="day-view" hidden>
+        <div class="dv-painel">
+          <p class="dv-semana" id="dv-semana"></p>
+          <p class="dv-numero" id="dv-numero"></p>
+          <p class="dv-mesano" id="dv-mesano"></p>
+          <p class="dv-contagem" id="dv-contagem"></p>
+        </div>
+        <div class="dv-corpo">
+          <ol class="dv-linha" id="dv-linha"></ol>
+          <p class="vazio" id="dv-livre" hidden>Dia livre. Toque em "+" para agendar um evento.</p>
+        </div>
+      </section>
+
+      <!-- Visão Agenda: próximos 90 dias, só os dias com evento -->
+      <section class="agenda-view" hidden>
+        <ol class="ag-lista" id="ag-lista"></ol>
+        <p class="vazio" id="ag-vazio" hidden>Nenhum evento nos próximos 90 dias.</p>
+      </section>
     </main>
 
     <!-- Só no celular: botão "+" flutuante e barra de abas -->

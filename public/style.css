@@ -1537,3 +1537,261 @@ button:active {
 .modal-btn.secundario:hover {
   background: var(--yellow);
 }
+
+/* ====== 15. Visões Dia e Agenda ====== */
+/* Na Agenda (lista corrida dos próximos 90 dias) não há ‹ › */
+body[data-visao="agenda"] #prev,
+body[data-visao="agenda"] #next {
+  visibility: hidden;
+}
+
+/* Cartão de evento, usado no Dia e na Agenda */
+.cartao {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--fundo, var(--paper));
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #111;
+  font-weight: 400;
+  text-align: left;
+  transition: transform .2s var(--bounce), box-shadow .2s var(--bounce);
+}
+
+.cartao:hover {
+  background: var(--fundo, var(--paper));  /* não deixa o hover amarelo dos botões tapar a cor */
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.cartao:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.cartao-hora {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: .85rem;
+}
+
+.cartao-leve {
+  font-weight: 600;
+  opacity: .65;
+}
+
+.cartao-nome {
+  font-size: 1.02rem;
+}
+
+.cartao-meta {
+  font-size: .8rem;
+}
+
+.vazio {
+  padding: 22px;
+  border: 1.5px dashed rgba(17, 17, 17, .35);
+  border-radius: 12px;
+  text-align: center;
+  font-size: .95rem;
+}
+
+/* --- Dia: no celular, faixa verde no topo; no desktop, painel lateral --- */
+.day-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  animation: stepIn .35s var(--bounce);
+}
+
+.dv-painel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 14px 16px;
+  background: #17803a;                /* verde do painel, um tom mais escuro: texto branco legível (5:1) */
+  color: #fff;
+  border-bottom: var(--line);
+}
+
+.dv-semana {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.dv-numero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.dv-mesano {
+  font-weight: 600;
+}
+
+.dv-contagem {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.dv-corpo {
+  flex: 1;
+  padding: 20px 16px 24px;
+}
+
+/* Linha do tempo: um traço preto com uma bolinha em cada evento */
+.dv-linha {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-left: 26px;
+  list-style: none;
+}
+
+.dv-linha::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.dv-linha li {
+  position: relative;
+}
+
+.dv-linha li::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: -26px;
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+/* --- Agenda: coluna central, datas em pílula, cartões com a barra de cor --- */
+.agenda-view {
+  padding: 20px 16px 24px;
+  animation: stepIn .35s var(--bounce);
+}
+
+.ag-lista {
+  display: grid;
+  gap: 22px;
+  max-width: 720px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.ag-data {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 14px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: .9rem;
+}
+
+.ag-data.hoje {
+  background: var(--yellow);
+}
+
+.ag-itens {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.agenda-view .cartao {
+  grid-template-columns: 14px 1fr;
+  column-gap: 12px;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.agenda-view .cartao::before {             /* barra vertical com a cor de cada pessoa */
+  content: "";
+  grid-row: 1 / span 3;
+  min-height: 44px;
+  border: var(--line);
+  border-radius: 6px;
+  background: var(--faixa);
+}
+
+.agenda-view .cartao > * {
+  grid-column: 2;
+}
+
+.agenda-view .vazio {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+@media (min-width: 760px) {
+  .day-view {
+    flex-direction: row;
+  }
+
+  .dv-painel {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 4px;
+    width: 260px;
+    padding: 28px 24px;
+    border-bottom: none;
+    border-right: var(--line);
+  }
+
+  .dv-numero {
+    font-size: 6.5rem;
+  }
+
+  .dv-contagem {
+    margin: 14px 0 0;
+  }
+
+  .dv-corpo {
+    max-width: 760px;
+    padding: 28px 32px;
+  }
+
+  .agenda-view {
+    padding: 28px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-view,
+  .agenda-view,
+  .cartao {
+    animation: none;
+    transition: none;
+  }
+}
