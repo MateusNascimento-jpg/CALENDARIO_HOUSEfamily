@@ -91,19 +91,17 @@ function abrirPerfil() {
   mostrarRecorte(false);
   mensagemPerfil('');
   marcarEscolha('tema', localStorage.getItem('bd-tema') || 'tropical');
-  marcarEscolha('modo', localStorage.getItem('bd-modo') || 'auto');
   abrirModal('perfil');
 }
 
-// ====== Tema e modo escuro: salvos neste aparelho; o tema.js aplica ======
+// ====== Tema de cores: salvo neste aparelho; o tema.js aplica ======
 const marcarEscolha = (nome, valor) => {
   campo('modal-perfil').querySelector(`input[name="${nome}"][value="${valor}"]`).checked = true;
 };
 
 campo('modal-perfil').addEventListener('change', (e) => {
-  if (e.target.name === 'tema') localStorage.setItem('bd-tema', e.target.value);
-  else if (e.target.name === 'modo') localStorage.setItem('bd-modo', e.target.value);
-  else return;                                      // outros campos (ex.: escolher foto) não são daqui
+  if (e.target.name !== 'tema') return;             // outros campos (ex.: escolher foto) não são daqui
+  localStorage.setItem('bd-tema', e.target.value);
   aplicarAparencia();                               // troca na hora, sem recarregar
 });
 

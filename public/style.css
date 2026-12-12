@@ -1801,8 +1801,8 @@ body[data-visao="agenda"] #next {
   }
 }
 
-/* ====== 16. Temas de cor e modo escuro ====== */
-/* O tema e o modo ficam no <html> (data-tema, data-escuro), aplicados pelo tema.js antes da página aparecer */
+/* ====== 16. Temas de cor ====== */
+/* O tema fica no <html> (data-tema), aplicado pelo tema.js antes da página aparecer */
 html[data-tema="oceano"] {
   --hdr: var(--cyan);
   --band: #c9b8ff;
@@ -1813,25 +1813,6 @@ html[data-tema="frutas"] {
   --hdr: var(--orange);
   --band: #7ed957;
   --side: #c2410c;                    /* laranja escuro: texto branco com contraste 5,2:1 */
-}
-
-html[data-escuro="sim"] {
-  color-scheme: dark;                 /* barras de rolagem, campos de data etc. também ficam escuros */
-  --pink: #c25e9b;
-  --orange: #c2521a;
-  --green: #2c9e4f;
-  --yellow: #d9c200;
-  --cyan: #3fa8ad;
-  --paper: #1d1d26;
-  --cream: #26262f;
-  --ink: #f2efe6;                     /* tinta clara: texto e bordas */
-  --shadow: rgba(0, 0, 0, .85);
-}
-
-/* Sobre as faixas coloridas o texto continua escuro: tinta clara ali ficaria ilegível */
-html[data-escuro="sim"] header,
-html[data-escuro="sim"] .weekdays {
-  color: #111;
 }
 
 /* Na Agenda o cartão é da cor do papel: o texto segue a tinta (no Dia o fundo é colorido e fica #111) */
@@ -1883,12 +1864,6 @@ html[data-escuro="sim"] .weekdays {
   margin: 18px 0 6px;
   padding-top: 16px;
   border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
-}
-
-/* No escuro, a tinta é clara: sobre fundos amarelos e coloridos o texto volta a ser escuro */
-html[data-escuro="sim"] :is(button:hover, .today .day-num, .tabbar button.active, .ag-data.hoje,
-  .modal-fechar, .pill:hover span, .hoje-num, .login-hoje) {
-  color: #111;
 }
 
 /* ====== 17. Histórico do evento ====== */
