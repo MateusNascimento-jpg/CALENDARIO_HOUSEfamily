@@ -21,6 +21,9 @@ const guardarEmail = (pessoaId, email) =>
 // Os links do e-mail voltam como /?redefinir&code=... ou /?confirmado&code=...; lido antes do Supabase limpar a URL
 const parametros = new URLSearchParams(location.search);
 const veioDoEmail = !parametros.has('code') ? null : parametros.has('confirmado') ? 'confirmado' : 'redefinir';
+// Link vencido ou já usado volta com error_code no lugar de code
+let recado = parametros.has('error_code') || location.hash.includes('error_code=')
+  ? 'Este link venceu ou já foi usado. Toque no seu nome para continuar.' : ''; // aparece em "Quem é você?"
 let temSessao = false;                              // há sessão do Supabase neste aparelho?
 
 const auth = {
@@ -97,6 +100,7 @@ document.querySelectorAll('.pin-input').forEach(prepararPin);
 
 // ====== Passo 1: quem é você? ======
 const lista = document.getElementById('login-people');
+const quemMsg = document.getElementById('quem-msg');
 
 function desenharPessoas() {
   if (PESSOAS.length === 0) lista.textContent = 'Ainda não há pessoas cadastradas.';
@@ -111,7 +115,10 @@ function desenharPessoas() {
     const nome = document.createElement('span');
     nome.textContent = p.nome;
     botao.append(avatar, nome);
-    botao.addEventListener('click', () => { location.hash = `#/entrar/${p.id}`; });
+    botao.addEventListener('click', () => {
+      recado = '';                                  // já foi lido
+      location.hash = `#/entrar/${p.id}`;
+    });
     lista.append(botao);
   }
 }
@@ -198,14 +205,23 @@ formCadastro.addEventListener('submit', async (e) => {
   const botao = formCadastro.querySelector('.login-btn');
   botao.disabled = true;
   mensagem(cadMsg, 'Criando...');
-  const { error } = await auth.cadastrar(email, cadPin.value);
+  const { data, error } = await auth.cadastrar(email, cadPin.value);
   botao.disabled = false;
   if (error?.status === 429) return mensagem(cadMsg, 'Muitas tentativas. Espere alguns minutos e tente de novo.', true);
   if (error) return mensagem(cadMsg, 'Não foi possível criar a conta. Confira o e-mail e tente de novo.', true);
+  // Conta já confirmada: o Supabase não dá erro nem manda e-mail, só devolve identities vazio
+  if (!data.user?.identities?.length) {
+    return mensagem(cadMsg, 'Este e-mail já tem conta, então não enviamos link. Confira se é o e-mail do convite, recarregue a página e entre com o seu PIN.', true);
+  }
   guardarEmail(pessoaAtual.id, email);
   limparPin(cadPin);
   limparPin(cadConf);
-  mensagem(cadMsg, 'Quase lá! Abra o link que enviamos para o seu e-mail, neste mesmo aparelho, para confirmar.');
+  // Conta criada antes e ainda sem confirmar: o Supabase manda outro link, mas ignora o PIN novo.
+  // Ele só reenvia depois de 60 s, então 30 s de diferença separam o reenvio do primeiro envio.
+  const reenvio = new Date(data.user.confirmation_sent_at) - new Date(data.user.created_at) > 30_000;
+  mensagem(cadMsg, reenvio
+    ? 'Enviamos um link novo, e só ele vale (olhe também o Spam). Seu PIN continua sendo o do primeiro cadastro. Se não lembrar, confirme o e-mail e use "Esqueci meu PIN".'
+    : 'Quase lá! Abra o link que enviamos para o seu e-mail, neste mesmo aparelho, para confirmar. Se não chegar, olhe o Spam.');
 });
 
 // Volta do link de confirmação: a conta já foi ligada à pessoa pelo banco (se o e-mail era um convite)
@@ -216,7 +232,8 @@ async function concluirCadastro() {
   if (!pessoa) {
     if (data.session) await db.auth.signOut();
     temSessao = false;
-    aviso(data.session ? 'Este e-mail não está na lista de convites.' : 'O link expirou ou foi aberto em outro aparelho.');
+    // Sem sessão = link aberto em outro navegador. Como a URL trouxe o code, o e-mail já foi confirmado
+    recado = data.session ? 'Este e-mail não está na lista de convites.' : 'E-mail confirmado! Toque no seu nome e entre com o seu PIN.';
     return '#/entrar';
   }
   guardarEmail(pessoa.id, data.session.user.email);
@@ -367,6 +384,8 @@ function rota() {
   }
   if (pagina !== 'entrar') return location.replace('#/entrar'); // rota desconhecida
   mostrarPasso('quem');
+  quemMsg.hidden = !recado;
+  mensagem(quemMsg, recado);
 }
 
 // ====== Complementos: hoje e mini calendário ======
@@ -404,7 +423,7 @@ db.auth.onAuthStateChange((_evento, sessao) => { temSessao = Boolean(sessao); })
 Promise.all([pessoasProntas, db.auth.getSession()])
   .then(async ([, { data }]) => {
     temSessao = Boolean(data.session);
-    if (veioDoEmail) history.replaceState(null, '', location.pathname); // tira ?confirmado / ?redefinir da URL
+    if (veioDoEmail || recado) history.replaceState(null, '', location.pathname); // tira ?confirmado / ?redefinir / erro da URL
     if (veioDoEmail === 'redefinir') location.hash = '#/redefinir';
     if (veioDoEmail === 'confirmado') location.hash = await concluirCadastro();
     desenharPessoas();
